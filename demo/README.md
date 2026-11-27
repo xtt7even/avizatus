@@ -120,7 +120,9 @@ into one instruction to paste to an agent. [CREDITS.md](CREDITS.md) is what `cre
 
 ## Try fixing it
 
-Run the fixes from `check`, or paste the agent task to an agent, and watch the page update. To start over:
+Run the fixes from `check`, or paste the agent task to an agent, and watch the page update. Nothing in the demo is
+marked reviewed: that's a person's check, so try **Mark reviewed** on a real file once you've compared it with its
+page. To start over:
 
 ```bash
 git checkout -- . && git clean -fd .   # from demo/: restores the demo as committed
