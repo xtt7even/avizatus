@@ -116,6 +116,9 @@
   .col-author { width: 18%; }
   .col-source { width: 16%; }
   .col-date { width: 100px; }
+  .col-reviewed { width: 84px; }
+  .reviewed-mark { display: inline-flex; color: var(--green); }
+  .reviewed-mark .icon { width: 16px; height: 16px; stroke-width: 2.2; }
   .col-status { width: 180px; }
   .folder-hint { margin-left: 8px; font-size: 12px; color: var(--muted); }
   .problem-text { display: inline-flex; align-items: center; gap: 5px; color: var(--red); }
@@ -274,7 +277,8 @@
   };
   const SOLID_ICONS = ['play', 'pause'];
   const COLUMNS = [['file', 'Name', 'col-name'], ['licence', 'Licence', 'col-licence'], ['author', 'Author', 'col-author'],
-    ['source', 'Source', 'col-source'], ['retrieved', 'Retrieved', 'col-date'], ['status', 'Status', 'col-status']];
+    ['source', 'Source', 'col-source'], ['retrieved', 'Retrieved', 'col-date'], ['reviewed', 'Reviewed', 'col-reviewed'],
+    ['status', 'Status', 'col-status']];
   // Licences that need a look first: unknown terms, then limits on use, then conditions.
   const DEMANDS_ORDER = { unknown: '0', limits: '1', some: '2', few: '3', none: '4' };
   // Short names for problems; the fix command next to each says what to do.
@@ -413,6 +417,7 @@
     if (sortKey === 'licence') return DEMANDS_ORDER[record.demands] + record.licenseLabel;
     if (sortKey === 'author') return record.author;
     if (sortKey === 'source') return record.source;
+    if (sortKey === 'reviewed') return record.reviewed || '';
     return record.retrieved;
   }
 
@@ -630,6 +635,8 @@
       '<td class="col-author" title="' + escapeHtml(author) + '">' + (author ? escapeHtml(author) : '<span class="muted">—</span>') + '</td>' +
       '<td class="col-source" title="' + escapeHtml(source) + '">' + (record ? sourceHtml(source, false) : '<span class="muted">—</span>') + '</td>' +
       '<td class="col-date muted num">' + (record ? escapeHtml(record.retrieved) : '') + '</td>' +
+      '<td class="col-reviewed">' + (record && record.reviewed ? '<span class="reviewed-mark" title="Reviewed by a person on ' +
+        escapeHtml(record.reviewed) + '">' + icon('check') + '</span>' : '') + '</td>' +
       '<td class="col-status">' + statusHtml(row) + '</td></tr>';
   }
 
