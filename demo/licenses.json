@@ -1,0 +1,319 @@
+{
+  "scan": [
+    "assets"
+  ],
+  "ignore": [],
+  "forbidden": [],
+  "level": "commercial",
+  "prohibit": [
+    "share-alike"
+  ],
+  "allow": [],
+  "creditsFile": "CREDITS.md",
+  "creditsNotes": [],
+  "assets": [
+    {
+      "file": "assets/about/avizatus-intro.mp3",
+      "license": "generated",
+      "author": "",
+      "source": "ElevenLabs text to speech, Matilda (premade voice), eleven_v4, Starter plan",
+      "retrieved": "2026-11-27",
+      "sha256": "e7b417be4406160403137872fcc7797b2f6ccfbccac78049b8a74e62b0d88d3b",
+      "notes": "Real ElevenLabs output, made for this demo; the plan and the voice were checked through the ElevenLabs API"
+    },
+    {
+      "file": "assets/audio/airlock-hiss.mp3",
+      "license": "CC0-1.0",
+      "author": "demo_airlock (fictional)",
+      "source": "https://hertzbank.example/sounds/airlock-hiss-0002",
+      "retrieved": "2026-11-27",
+      "sha256": "214b7082c815f4cc8c267c97c077d3c21a7e48a73842ff8087ad3a106e1f323b",
+      "notes": "Demo: invented file from a fictional service (see services in licenses.json); the file is a generated placeholder"
+    },
+    {
+      "file": "assets/audio/launch-anthem.mp3",
+      "license": "generated",
+      "author": "",
+      "source": "Voxwave, free plan",
+      "retrieved": "2026-11-27",
+      "sha256": "615a69ba29b5b2b979aec9197d410a31a23cd39424969c0b24f7280aa7386a64",
+      "notes": "Demo: invented file from a fictional service (see services in licenses.json); the file is a generated placeholder"
+    },
+    {
+      "file": "assets/audio/launch-rumble.mp3",
+      "license": "CC0-1.0",
+      "author": "felix.blume",
+      "source": "https://freesound.org/people/felix.blume/sounds/613855/",
+      "retrieved": "2026-11-27",
+      "sha256": "6fb5ae7baeeba5a66a6790618cba99373a029031e2ecafb4cb93ef0ddb9914bf",
+      "title": "Rocket Launch Rumble at Canaveral",
+      "changes": "the public preview, 20 seconds from 1:00",
+      "notes": "Real CC0 recording from Freesound: a night launch heard 20 km away, 2021"
+    },
+    {
+      "file": "assets/audio/orbit-loop.mp3",
+      "license": "generated",
+      "author": "",
+      "source": "Voxwave, studio plan",
+      "retrieved": "2026-11-27",
+      "sha256": "1a26f9a98f0393c3339af58ad85921293fbd3eb9e2840bd24a4ac36faecfe7fc",
+      "notes": "Demo: invented file from a fictional service (see services in licenses.json); the file is a generated placeholder"
+    },
+    {
+      "file": "assets/audio/radio-static.mp3",
+      "license": "CC-BY-NC-4.0",
+      "author": "demo_signals (fictional)",
+      "source": "https://hertzbank.example/sounds/radio-static-0001",
+      "retrieved": "2026-11-27",
+      "sha256": "99e9054f8676973eb819c90181196f07d4320cbf5755d26f49cc94028ee2a5b9",
+      "notes": "Demo: invented file from a fictional service (see services in licenses.json); the file is a generated placeholder"
+    },
+    {
+      "file": "assets/audio/whoosh.mp3",
+      "license": "generated",
+      "author": "",
+      "source": "ElevenLabs sound effects, Starter plan",
+      "retrieved": "2026-11-27",
+      "sha256": "99c817200e4c76776194dad8f36679bc8e469904cde37799721981b4e0e994e9",
+      "notes": "Real ElevenLabs sound effect, made for this demo on a paid plan"
+    },
+    {
+      "file": "assets/illustrations/old-logo.png",
+      "license": "own",
+      "author": "",
+      "source": "drawn for the Avizatus demo",
+      "retrieved": "2026-11-27",
+      "sha256": "39034c72da2537b7a54fe5d85700bebde6211c386d484c9d3129b8a0446f72a7",
+      "notes": "Demo: invented licence, author and source; the file is a generated placeholder"
+    },
+    {
+      "file": "assets/illustrations/orbit-diagram.svg",
+      "license": "own",
+      "author": "",
+      "source": "drawn for the Avizatus demo",
+      "retrieved": "2026-11-27",
+      "sha256": "bddc347721608bfd161ee1f08813b134b15bbdca9d6d1ad2484cb01a0eddd2e0"
+    },
+    {
+      "file": "assets/illustrations/rocket-poster.png",
+      "license": "generated",
+      "author": "",
+      "source": "Pictomat, Pro plan",
+      "retrieved": "2026-11-27",
+      "sha256": "9f6409f9c8cfca0ad2483f012b76166a5e5d1bca2b43a446f1102e59f0e1a0f9",
+      "notes": "Demo: invented file from a fictional service (see services in licenses.json); the file is a generated placeholder"
+    },
+    {
+      "file": "assets/photos/aldrin-moon.jpg",
+      "license": "PD",
+      "author": "Neil Armstrong",
+      "source": "https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg",
+      "retrieved": "2026-11-27",
+      "sha256": "097b768344bf458b8fa51489c56a7986cb1a12b60b919e125a7335dc010baa10",
+      "title": "Aldrin Apollo 11 original",
+      "changes": "resized to 1200 px"
+    },
+    {
+      "file": "assets/photos/astronaut-sketch.jpg",
+      "license": "CC-BY-4.0",
+      "author": "Tomas Reyes (fictional)",
+      "source": "https://example.org/avizatus-demo/astronaut-sketch",
+      "retrieved": "2026-11-27",
+      "sha256": "1f7a3807afcb78912c8d16a05711346d142b8893f051db0fe8658a8d65ea0049",
+      "title": "Astronaut sketch",
+      "changes": "cropped",
+      "notes": "Demo: invented licence, author and source; the file is a generated placeholder"
+    },
+    {
+      "file": "assets/photos/blue-marble.jpg",
+      "license": "PD",
+      "author": "NASA/Apollo 17 crew; taken by either Harrison Schmitt or Ron Evans",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+      "retrieved": "2026-11-27",
+      "sha256": "3f55578a3c58509029c6a1ec88c683199f585ea9ffe974efd4265aec314156fb",
+      "title": "The Blue Marble",
+      "changes": "resized to 1200 px"
+    },
+    {
+      "file": "assets/photos/earthrise.jpg",
+      "license": "PD",
+      "author": "NASA/Bill Anders",
+      "source": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg",
+      "retrieved": "2026-11-27",
+      "sha256": "da22ac0b5fdbc1ebf1c080c8481d80e2b8b1ea22e2e7fee7215ab0c819e333e0",
+      "title": "Earthrise",
+      "changes": "resized to 1200 px"
+    },
+    {
+      "file": "assets/photos/iss.jpg",
+      "license": "PD",
+      "author": "NASA/Crew of STS-132",
+      "source": "https://commons.wikimedia.org/wiki/File:International_Space_Station_after_undocking_of_STS-132.jpg",
+      "retrieved": "2026-11-27",
+      "sha256": "725bf9f51ea955049ff6af305735dbfb39431d89b66edd52239a9f68e36dfc8d",
+      "title": "International Space Station after undocking of STS-132",
+      "changes": "resized to 1200 px"
+    },
+    {
+      "file": "assets/photos/milky-way-lake.jpg",
+      "license": "Unsplash",
+      "author": "Nadine Marfurt",
+      "source": "https://unsplash.com/photos/milky-way-over-a-mountain-reflected-in-water-8CunQ9GcUwo",
+      "retrieved": "2026-11-27",
+      "sha256": "a09efe0e997498a9e516ae0f7bd40efffa7e59804e172d088f8cb6874a460c11",
+      "title": "Milky way over a mountain reflected in water",
+      "changes": "downloaded at 1200 px",
+      "notes": "Real photo from Unsplash: Fluhalp, Zermatt"
+    },
+    {
+      "file": "assets/photos/nebula-poster.jpg",
+      "license": "Lumenstock",
+      "author": "Mara Linden (fictional)",
+      "source": "https://lumenstock.example/pictures/nebula-poster-2207",
+      "retrieved": "2026-11-27",
+      "sha256": "227184c16044f641fce93f113be09b2f074afa11098c15e3af50ed8d451e783c",
+      "notes": "Demo: invented file from a fictional service (see services in licenses.json); the file is a generated placeholder"
+    },
+    {
+      "file": "assets/photos/observatory-dome.jpg",
+      "license": "CC-BY-SA-4.0",
+      "author": "Ines Varga (fictional)",
+      "source": "https://example.org/avizatus-demo/observatory",
+      "retrieved": "2026-11-27",
+      "sha256": "c02ccf5558fe7e927704e41bdedee036ef210dd8b6656ba831e2b11172763ee8",
+      "title": "Observatory at dusk",
+      "notes": "Demo: invented licence, author and source; the file is a generated placeholder"
+    },
+    {
+      "file": "assets/photos/old-star-chart.jpg",
+      "license": "unknown",
+      "author": "",
+      "source": "a box of old star charts, origin unknown",
+      "retrieved": "2026-11-27",
+      "sha256": "1c641c59b7e8e9b6f06250637c44d77630dec889eb8158ee2fbd6d2ce94bf446",
+      "notes": "Demo: invented licence, author and source; the file is a generated placeholder"
+    },
+    {
+      "file": "assets/photos/saturn-equinox.jpg",
+      "license": "PD",
+      "author": "NASA / JPL / Space Science Institute",
+      "source": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg",
+      "retrieved": "2026-11-27",
+      "sha256": "458b4c9bc18c2f8bd1e0a3ef858c9f06c2cf5e3c28e4cdeb7aa24666a64e77cc",
+      "title": "Saturn during Equinox",
+      "changes": "resized to 1200 px"
+    },
+    {
+      "file": "assets/video/earthrise-zoom.mp4",
+      "license": "PD",
+      "author": "NASA/Bill Anders",
+      "source": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg",
+      "retrieved": "2026-11-27",
+      "sha256": "b94d416f7f4fdae7e379625c54175ee103f4a44056a6d84e3749766b83dfe513",
+      "title": "Earthrise",
+      "changes": "made into a 6-second slow zoom"
+    }
+  ],
+  "services": [
+    {
+      "name": "Lumenstock",
+      "hosts": [
+        "lumenstock.example"
+      ],
+      "terms": "https://lumenstock.example/licence",
+      "checked": "2026-11-27",
+      "licenses": [
+        {
+          "id": "Lumenstock",
+          "label": "Lumenstock Licence",
+          "url": "https://lumenstock.example/licence",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes",
+          "restrictions": [
+            "Don't resell it unchanged (prints, stock)"
+          ]
+        }
+      ],
+      "exceptions": [
+        "CC0-1.0"
+      ],
+      "verify": "a picture marked Archive on its page is CC0 instead: re-run with --license CC0-1.0"
+    },
+    {
+      "name": "Hertzbank",
+      "hosts": [
+        "hertzbank.example"
+      ],
+      "terms": "https://hertzbank.example/terms",
+      "checked": "2026-11-27",
+      "offers": [
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "CC-BY-NC-4.0"
+      ],
+      "where": "under the player, next to the recorder's name"
+    },
+    {
+      "name": "Voxwave",
+      "hosts": [
+        "voxwave.example"
+      ],
+      "terms": "https://voxwave.example/terms",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [
+            "free plan"
+          ],
+          "commercial": "no",
+          "changes": "yes",
+          "credit": true,
+          "restrictions": [
+            "Say \"made with Voxwave\" wherever it plays"
+          ]
+        },
+        {
+          "names": [
+            "studio"
+          ],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": []
+        }
+      ]
+    },
+    {
+      "name": "Pictomat",
+      "hosts": [
+        "pictomat.example"
+      ],
+      "terms": "https://pictomat.example/terms",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [
+            "pro"
+          ],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": []
+        },
+        {
+          "names": [],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": [
+            "A company earning over $1M a year needs the Pro plan"
+          ]
+        }
+      ],
+      "restrictions": [
+        "Don't present it as made by a person"
+      ]
+    }
+  ]
+}
