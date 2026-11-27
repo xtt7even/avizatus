@@ -2,7 +2,8 @@
 
 A small space-themed project to try Avizatus on: 22 files (photos, a video, illustrations, sounds), some fine, some
 deliberately broken, with a licence ledger (`licenses.json`) that Avizatus keeps. Start with
-[`assets/about/avizatus-intro.mp3`](assets/about/avizatus-intro.mp3): 23 seconds on what Avizatus does.
+[`assets/about/avizatus-intro.mp3`](assets/about/avizatus-intro.mp3): 23 seconds on what Avizatus does. Or open the
+[live, read-only snapshot](https://xtt7even.github.io/avizatus/) made from this folder with `export`.
 
 > **What's real and what's invented.** Ten files are real, with real licences and authors: the voice line and a sound
 > effect made with ElevenLabs for this demo, five NASA photos and a video made from one of them (public domain, via

@@ -26,7 +26,8 @@ reads tags in audio and video, and `ffmpeg` makes video thumbnails.
 
 [`demo/`](demo/) is a small space-themed project: ten real files (NASA photos and a video from Commons, an Unsplash
 photo, a Freesound recording, ElevenLabs audio) and placeholders from fictional services, several broken on purpose.
-Its README walks through what each one shows.
+Its README walks through what each one shows. **[See it live](https://xtt7even.github.io/avizatus/)**, as a
+read-only snapshot made with `export`, or run it yourself:
 
 ```bash
 cd demo && node ../src/cli.ts serve     # http://127.0.0.1:4600
