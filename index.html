@@ -1,0 +1,1332 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+     distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<html lang="en" data-snapshot="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Avizatus</title>
+<style>
+  :root {
+    --bg: #ffffff; --chrome: #f5f5f6; --line: #dedee2; --line-soft: #ededf0; --hover: #f3f4f6; --side-hover: #eaeaed; --side-on: #e0e1e6;
+    --select: #e3ecfc; --text: #1c1c1f; --text-2: #4f5057; --muted: #85868d; --on-accent: #ffffff; --shadow: rgba(0,0,0,.18);
+    --accent: #2b6cde; --red: #cc3a32; --amber: #c08515; --green: #2e9152; --grey: #b0b1b7;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Adwaita Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1b1d; --chrome: #222225; --line: #36363b; --line-soft: #2a2a2e; --hover: #262629; --side-hover: #2d2d31; --side-on: #36363c;
+      --select: #1e3156; --text: #e6e6e9; --text-2: #b6b6bd; --muted: #898991; --shadow: rgba(0,0,0,.55);
+      --accent: #5890f2; --red: #ec6860; --amber: #dfaa48; --green: #52bf7c; --grey: #66666e;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; font: 13px/1.45 var(--sans); color: var(--text); background: var(--bg); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  h1, h2, h3, p, ul { margin: 0; padding: 0; font-weight: inherit; }
+  .icon { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .icon.solid { fill: currentColor; stroke: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .mono { font: 11.5px/1.5 var(--mono); }
+
+  /* toolbar */
+  .toolbar { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px 0 16px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+  .project { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; }
+  .project h1 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .project .brand { font-size: 14px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+  .project .crumb { margin: 0 -4px; color: var(--muted); }
+  .project .path { overflow: hidden; font: 11.5px var(--mono); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+  .search { position: relative; width: 240px; }
+  .search .icon { position: absolute; left: 8px; top: 7px; color: var(--muted); }
+  .search kbd { position: absolute; right: 7px; top: 5px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 11px/16px var(--mono); color: var(--muted); }
+  .search input { width: 100%; height: 28px; padding: 0 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); outline: none; }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .search input:focus + kbd, .search input:not(:placeholder-shown) + kbd { display: none; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--text); font-size: 12.5px; white-space: nowrap; text-decoration: none; }
+  .btn:hover { background: var(--hover); text-decoration: none; }
+  .btn:disabled { opacity: .45; cursor: default; background: var(--bg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--accent) 86%, black); }
+  .btn .btn-count { opacity: .65; font-variant-numeric: tabular-nums; }
+  .segmented { display: flex; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
+  .segmented button { display: grid; place-items: center; width: 30px; height: 26px; border: 0; background: var(--bg); color: var(--muted); }
+  .segmented button + button { border-left: 1px solid var(--line); }
+  .segmented button.on { background: var(--side-on); color: var(--text); }
+
+  /* sidebar | list | details */
+  .workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; }
+  body.has-selection .workspace { grid-template-columns: 220px minmax(0, 1fr) 380px; }
+  .sidebar { overflow-y: auto; padding: 4px 8px 16px; background: var(--chrome); border-right: 1px solid var(--line); }
+  .side-heading { padding: 12px 8px 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .side-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; border: 0; border-radius: 5px; background: none; text-align: left; }
+  .side-item:hover { background: var(--side-hover); }
+  .side-item.on { background: var(--side-on); font-weight: 500; }
+  .side-item .label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .side-item .count { font-size: 12px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .side-item .count.alert { color: var(--red); font-weight: 600; }
+
+  /* licence: a dot coloured by how much it asks, then the name */
+  .dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--grey); }
+  .dot.few { background: var(--green); } .dot.some { background: var(--amber); } .dot.limits { background: var(--red); }
+  .lic { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; white-space: nowrap; }
+  .lic-name { overflow: hidden; text-overflow: ellipsis; }
+  .mark { display: inline-grid; place-items: center; flex: none; width: 22px; height: 24px; padding: 0; border: 0;
+    border-radius: 4px; background: none; }
+  button.mark:hover { background: var(--side-hover); }
+  .side-row { display: flex; align-items: center; }
+  .side-row .side-item { flex: 1; min-width: 0; padding-left: 4px; }
+  .level-heading { display: flex; align-items: baseline; justify-content: space-between; }
+  .link-button { padding: 0; border: 0; background: none; color: var(--accent); font-size: 11.5px; font-weight: 500; }
+  .link-button:hover { text-decoration: underline; }
+  button.mark { color: inherit; } button.mark.no { color: var(--red); } button.mark.yes { color: var(--muted); }
+  button.mark { box-shadow: inset 0 0 0 1px var(--line); }
+  .level-switch { display: flex; margin: 2px 0 4px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
+  .level-switch button { flex: 1; height: 26px; padding: 0; border: 0; background: var(--bg); color: var(--text-2); font-size: 12px; }
+  .level-switch button + button { border-left: 1px solid var(--line); }
+  .level-switch button:hover { background: var(--hover); }
+  .level-switch button.on { background: var(--accent); color: var(--on-accent); }
+  .mark .icon { width: 12px; height: 12px; stroke-width: 2.2; }
+  .mark.no { color: var(--red); } .mark.yes { color: var(--muted); }
+
+  /* list */
+  .list-pane { overflow: auto; container-type: inline-size; scroll-padding-top: 30px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  th { position: sticky; top: 0; z-index: 1; height: 30px; padding: 0 10px; background: var(--bg); border-bottom: 1px solid var(--line);
+    font-size: 12px; font-weight: 500; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th button { display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: inherit; }
+  th button:hover, th button.on { color: var(--text); }
+  th .icon { width: 12px; height: 12px; }
+  td { height: 38px; padding: 0 10px; border-bottom: 1px solid var(--line-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  tr.file:hover td { background: var(--hover); }
+  tr.file.selected td { background: var(--select); }
+  tr.folder td { height: 28px; background: var(--chrome); border-bottom-color: var(--line); font-size: 12px; font-weight: 600; color: var(--text-2); }
+  tr.folder .count { margin-left: 6px; font-weight: 400; color: var(--muted); }
+  .col-thumb { width: 48px; padding-right: 0; }
+  .col-licence { width: 130px; }
+  .col-author { width: 18%; }
+  .col-source { width: 16%; }
+  .col-date { width: 100px; }
+  .col-status { width: 180px; }
+  .folder-hint { margin-left: 8px; font-size: 12px; color: var(--muted); }
+  .problem-text { display: inline-flex; align-items: center; gap: 5px; color: var(--red); }
+  @container (max-width: 860px) { .col-source { display: none; } }
+  @container (max-width: 700px) { .col-date { display: none; } }
+  @container (max-width: 560px) {
+    .col-author, .status-text { display: none; }
+    .col-licence { width: 118px; }
+    .col-status { width: 40px; }
+  }
+
+  .thumb { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--chrome); color: var(--muted); font: 600 8px/1 var(--mono); }
+  img.thumb { object-fit: cover; }
+  .thumb .icon { width: 12px; height: 12px; }
+  .thumb.gone { color: var(--red); border-style: dashed; }
+  button.thumb { color: var(--text); }
+  button.thumb:hover { border-color: var(--muted); }
+  button.thumb.on { color: var(--accent); border-color: var(--accent); }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 8px; padding: 12px; }
+  .card { min-width: 0; padding: 5px; border-radius: 6px; }
+  .card:hover { background: var(--hover); }
+  .card.selected { background: var(--select); }
+  .card-media { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--chrome); color: var(--muted); font: 600 11px var(--mono); }
+  .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card-media .thumb { width: 44px; height: 44px; border-radius: 50%; background: var(--bg); }
+  .card-media .thumb .icon { width: 16px; height: 16px; }
+  .card-media .video-badge { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px;
+    border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; }
+  .card-media .video-badge .icon { width: 10px; height: 10px; }
+  .card-media .flag { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--bg); }
+  .card-name { margin-top: 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; }
+  .card .lic { font-size: 11.5px; color: var(--muted); }
+
+  .prompt { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 12px; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--red) 7%, var(--bg)); font-size: 12.5px; }
+  .prompt .icon { color: var(--red); }
+  .prompt span { flex: 1; }
+  .prompt .btn { height: 24px; }
+  .empty { padding: 40px 20px; color: var(--muted); text-align: center; }
+  .empty .icon { margin-right: 5px; vertical-align: -2px; color: var(--green); }
+  .empty code { display: inline-block; margin-top: 6px; font: 12px var(--mono); color: var(--text); }
+
+  /* details */
+  .inspector { display: none; overflow-y: auto; background: var(--bg); border-left: 1px solid var(--line); }
+  body.has-selection .inspector { display: block; }
+  .inspector-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 6px 0 16px;
+    background: var(--chrome); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .inspector-bar .spacer { flex: 1; }
+  .icon-button { display: grid; place-items: center; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--muted); }
+  .icon-button:hover { background: var(--side-hover); color: var(--text); }
+  .preview { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 220px; padding: 12px;
+    background: var(--chrome); border-bottom: 1px solid var(--line); color: var(--muted); font: 600 12px var(--mono); }
+  .preview.checker { background: conic-gradient(var(--chrome) 25%, var(--bg) 0 50%, var(--chrome) 0 75%, var(--bg) 0) 0 0 / 14px 14px; }
+  .preview a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+  .preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .preview canvas { width: 100%; height: 90px; cursor: pointer; }
+  .preview audio { width: 100%; height: 34px; }
+  .preview video { max-width: 100%; max-height: 100%; background: #000; }
+  .details { padding: 14px 16px 24px; }
+  .details h2 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .meta { margin-top: 1px; font-size: 12px; color: var(--muted); }
+  .problem { margin-top: 12px; padding: 8px 6px 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--red) 9%, var(--bg)); }
+  .problem b { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--red); }
+  .problem p { margin-top: 2px; color: var(--text-2); }
+  .command { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; }
+  .command code { flex: 1; padding-top: 4px; font: 11.5px/1.5 var(--mono); color: var(--text-2); overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); margin: 14px 0 0; border-top: 1px solid var(--line-soft); }
+  dt, dd { padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  dd.clip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .verdict { display: inline-flex; align-items: center; gap: 5px; }
+  .yes { color: var(--green); } .no { color: var(--red); } .check { color: var(--amber); }
+  .details h3 { margin: 18px 0 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .credit { display: flex; align-items: flex-start; gap: 6px; padding: 5px 4px 5px 10px; border: 1px solid var(--line); border-radius: 6px; }
+  .credit + .credit { margin-top: 6px; }
+  .credit span { flex: 1; padding-top: 3px; overflow-wrap: anywhere; }
+  .credit small { display: block; font-size: 11px; color: var(--muted); }
+  ul.duties { list-style: none; }
+  ul.duties li { position: relative; padding: 2px 0 2px 14px; color: var(--text-2); }
+  ul.duties li::before { content: ''; position: absolute; left: 2px; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+  .actions { display: flex; gap: 6px; margin-top: 20px; }
+  .disclaimer { margin-top: 16px; font-size: 11.5px; color: var(--muted); }
+
+  /* status bar */
+  .statusbar { display: flex; align-items: center; gap: 14px; height: 26px; padding: 0 12px 0 16px; background: var(--chrome); border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .statusbar .spacer { flex: 1; }
+  .statusbar .bad { color: var(--red); }
+  .statusbar .good { color: var(--green); }
+  .live { display: inline-flex; align-items: center; gap: 6px; }
+  .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .live.offline { color: var(--amber); }
+  .live.offline::before { background: var(--amber); }
+
+  .toast { position: fixed; left: 50%; bottom: 40px; z-index: 20; display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 6px;
+    background: var(--text); color: var(--bg); font-size: 12.5px; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 900px) {
+    .toolbar { flex-wrap: wrap; padding: 8px 12px; }
+    .project { flex-basis: 100%; }
+    .project .path { display: none; }
+    .search { order: 5; width: 100%; }
+    .workspace, body.has-selection .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .sidebar { display: flex; gap: 4px; padding: 6px 8px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .side-heading, .wide-only { display: none; }
+    .level-switch { flex: none; margin: 0; }
+    .level-switch button { padding: 0 8px; }
+    .side-item { flex: none; width: auto; }
+    .side-item .label { flex: none; }
+    .inspector { position: fixed; top: 0; right: 0; bottom: 0; z-index: 10; width: min(420px, 100vw); box-shadow: -10px 0 40px var(--shadow); }
+  }
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="project"><span class="brand">Avizatus</span><span class="crumb">/</span><h1 id="project"></h1><span class="path" id="path"></span></div>
+  <label class="search">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+    <input id="search" type="search" placeholder="Search" aria-label="Search files, titles, authors, licences">
+    <kbd>/</kbd>
+  </label>
+  <div class="segmented" id="layout" role="group" aria-label="Layout">
+    <button data-layout="list" title="List" aria-label="List"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg></button>
+    <button data-layout="gallery" title="Gallery" aria-label="Gallery"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+  </div>
+  <button class="btn" id="copy-credits"></button>
+  <button class="btn primary" id="agent-task" hidden></button>
+</header>
+<div class="workspace">
+  <nav class="sidebar" id="sidebar" aria-label="Filter"></nav>
+  <main class="list-pane" id="list"></main>
+  <aside class="inspector" id="inspector" aria-label="File details"></aside>
+</div>
+<footer class="statusbar" id="statusbar"></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+  // One line-icon set, drawn on a 24px grid; play and pause are filled.
+  const ICONS = {
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    pause: '<path d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    cross: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    question: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.3M12 16.6v.1"/>',
+    alert: '<path d="M12 4.5 3.5 19h17zM12 10v4M12 16.6v.1"/>',
+    external: '<path d="M14 5h5v5M19 5l-8.5 8.5M17 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4.5"/>',
+    copy: '<rect x="8.5" y="8.5" width="10.5" height="10.5" rx="1.5"/><path d="M15.5 8.5V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h2.5"/>',
+    close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    up: '<path d="m7.5 14 4.5-4.5 4.5 4.5"/>',
+    down: '<path d="m7.5 10 4.5 4.5 4.5-4.5"/>',
+    file: '<path d="M7 3.5h6.5L18 8v12.5H7zM13.5 3.5V8H18"/>',
+  };
+  const SOLID_ICONS = ['play', 'pause'];
+  const COLUMNS = [['file', 'Name', 'col-name'], ['licence', 'Licence', 'col-licence'], ['author', 'Author', 'col-author'],
+    ['source', 'Source', 'col-source'], ['retrieved', 'Retrieved', 'col-date'], ['status', 'Status', 'col-status']];
+  // Licences that need a look first: unknown terms, then limits on use, then conditions.
+  const DEMANDS_ORDER = { unknown: '0', limits: '1', some: '2', few: '3', none: '4' };
+  // Short names for problems; the fix command next to each says what to do.
+  const PROBLEM_TITLES = {
+    untracked: 'Not recorded',
+    missing: 'File missing',
+    changed: 'File changed',
+    unknown: 'Licence unknown',
+    unrecognized: 'Unrecognised licence',
+    prohibited: "Doesn't fit this project",
+    forbidden: 'Licence ruled out',
+    'licence-changed': 'Licence changed on Commons',
+    'source-gone': 'Source page deleted',
+  };
+  // Problems whose message holds specifics (which licence, what Commons says) worth showing under the title.
+  const DETAILED_PROBLEMS = ['unrecognized', 'forbidden', 'prohibited', 'licence-changed'];
+  const LAYOUT_KEY = 'avizatus.layout';
+  // A snapshot made by `export`: the data is a file next to the page, and nothing can be changed.
+  const SNAPSHOT = document.documentElement.dataset.snapshot === 'true';
+
+  let state = null;
+  let rows = [];
+  let filter = 'all';
+  let layout = localStorage.getItem(LAYOUT_KEY) === 'gallery' ? 'gallery' : 'list';
+  let search = '';
+  let sortKey = 'file';
+  let sortDescending = false;
+  let selected = null;
+  let visibleFiles = [];
+  let lastResponse = '';
+  let lastChange = null;
+  let offline = false;
+  let playing = null;
+  let toastTimer = 0;
+  let editingLevel = false; // the level and its toggles only change after "Edit", so a stray click can't
+  const player = new Audio();
+  const waveforms = {};
+
+  // ---- data ----
+
+  // Polled every few seconds; only redraws when the register changed, so the details panel keeps its scroll.
+  async function load() {
+    let text;
+    try {
+      const response = await fetch(SNAPSHOT ? 'state.json' : '/api/state');
+      if (!response.ok) throw new Error(await response.text());
+      text = await response.text();
+    } catch {
+      setOffline(true);
+      return;
+    }
+    setOffline(false);
+    if (text === lastResponse) return;
+    lastResponse = text;
+    lastChange = new Date();
+    state = JSON.parse(text);
+    rows = buildRows();
+    render();
+  }
+
+  function setOffline(value) {
+    if (offline === value) return;
+    offline = value;
+    renderStatusBar();
+  }
+
+  // One row per file: every record, plus files that have a problem but no record yet.
+  function buildRows() {
+    const problemsByFile = {};
+    for (const problem of state.problems) {
+      if (!problemsByFile[problem.file]) problemsByFile[problem.file] = [];
+      problemsByFile[problem.file].push(problem);
+    }
+    const result = [];
+    for (const record of state.records) {
+      result.push({ file: record.file, record: record, problems: problemsByFile[record.file] || [] });
+      delete problemsByFile[record.file];
+    }
+    for (const file of Object.keys(problemsByFile)) {
+      result.push({ file: file, record: null, problems: problemsByFile[file] });
+    }
+    return result;
+  }
+
+  // Filter keys: 'all', 'problems', 'credit', 'forbidden', 'condition:<id>', 'licence:<family>', 'service:<name>' or 'folder:<path>'.
+  function matchesFilter(row, key) {
+    if (key === 'all') return true;
+    if (key === 'problems') return row.problems.length > 0;
+    if (key === 'credit') return row.record !== null && row.record.needsCredit;
+    if (key === 'unreviewed') return row.record !== null && !row.record.reviewed;
+    if (key === 'forbidden') return row.record !== null && row.record.forbidden;
+    if (key.startsWith('condition:')) return row.record !== null && row.record.conditions.includes(key.slice('condition:'.length));
+    if (key.startsWith('licence:')) return familyOf(row) === key.slice('licence:'.length);
+    if (key.startsWith('service:')) return row.record !== null && row.record.service === key.slice('service:'.length);
+    return folderPath(row.file) === key.slice('folder:'.length);
+  }
+
+  function countMatching(key) {
+    let count = 0;
+    for (const row of rows) {
+      if (matchesFilter(row, key)) count++;
+    }
+    return count;
+  }
+
+  function shownRows() {
+    const result = [];
+    for (const row of rows) {
+      if (matchesFilter(row, filter) && matchesSearch(row)) result.push(row);
+    }
+    result.sort(compareRows);
+    return result;
+  }
+
+  function matchesSearch(row) {
+    if (!search) return true;
+    const record = row.record || {};
+    const haystack = [row.file, record.title, record.author, record.licenseLabel, record.family, record.service, record.source, record.notes].join(' ').toLowerCase();
+    return haystack.includes(search.toLowerCase());
+  }
+
+  // Empty values stay at the bottom whichever way the column runs.
+  function compareRows(a, b) {
+    const first = sortValue(a);
+    const second = sortValue(b);
+    if (!first || !second) return (first ? 0 : 1) - (second ? 0 : 1);
+    const result = first.localeCompare(second, undefined, { numeric: true, sensitivity: 'base' });
+    return sortDescending ? -result : result;
+  }
+
+  function sortValue(row) {
+    const record = row.record;
+    if (sortKey === 'file') return row.file;
+    if (sortKey === 'status') return (row.problems.length > 0 ? '0' : record.needsCredit ? '1' : '2') + row.file;
+    if (!record) return '';
+    if (sortKey === 'licence') return DEMANDS_ORDER[record.demands] + record.licenseLabel;
+    if (sortKey === 'author') return record.author;
+    if (sortKey === 'source') return record.source;
+    return record.retrieved;
+  }
+
+  // The licence families in the register with their counts, the ones that need a look first.
+  function licenceFamilies() {
+    const byLabel = {};
+    for (const row of rows) {
+      const label = familyOf(row);
+      if (!byLabel[label]) byLabel[label] = { label: label, demands: row.record ? row.record.demands : 'none', count: 0 };
+      byLabel[label].count++;
+    }
+    const families = Object.values(byLabel);
+    families.sort(compareFamilies);
+    return families;
+  }
+
+  function compareFamilies(a, b) {
+    return (DEMANDS_ORDER[a.demands] + a.label).localeCompare(DEMANDS_ORDER[b.demands] + b.label);
+  }
+
+  function serviceCounts() {
+    const counts = {};
+    for (const row of rows) {
+      if (!row.record || !row.record.service) continue;
+      counts[row.record.service] = (counts[row.record.service] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function folderCounts() {
+    const counts = {};
+    for (const row of rows) {
+      const folder = folderPath(row.file);
+      counts[folder] = (counts[folder] || 0) + 1;
+    }
+    return counts;
+  }
+
+  // ---- rendering ----
+
+  function render() {
+    document.title = state.project + ' · Avizatus';
+    document.getElementById('project').textContent = state.project;
+    document.getElementById('path').textContent = state.shownDir;
+    document.getElementById('path').title = state.shownDir;
+    renderAgentButton();
+    renderSidebar();
+    renderList();
+    renderInspector();
+  }
+
+  function renderAgentButton() {
+    const button = document.getElementById('agent-task');
+    button.hidden = state.problems.length === 0;
+    button.innerHTML = icon('copy') + 'Copy agent task <span class="btn-count">' + state.problems.length + '</span>';
+    button.title = 'Every problem with its fix, as an instruction to paste to a coding agent';
+  }
+
+  function renderSidebar() {
+    let html = '<div class="side-heading">Files</div>' + sideItem('all', 'All files', rows.length, '') +
+      sideItem('problems', 'Problems', countMatching('problems'), '') + sideItem('credit', 'Needs credit', countMatching('credit'), '') +
+      sideItem('unreviewed', 'Not reviewed', countMatching('unreviewed'), '');
+    const levelName = state.level ? state.levels[state.level].name : 'level not set';
+    html += '<div class="side-heading level-heading" title="Which licence conditions this kind of project can work with"><span>This project' +
+      (editingLevel ? '' : ': ' + levelName) + '</span>' +
+      (SNAPSHOT ? '' : '<button class="link-button" id="edit-level">' + (editingLevel ? 'Done' : 'Edit') + '</button>') + '</div>' +
+      (editingLevel ? levelSwitchHtml() : '');
+    for (const condition of Object.keys(state.conditionNames)) {
+      const key = 'condition:' + condition;
+      const prohibited = state.prohibit.includes(condition);
+      const mark = editingLevel ? toggleHtml(condition, prohibited) : markHtml(prohibited);
+      html += '<div class="side-row' + (prohibited ? '' : ' wide-only') + '">' + mark +
+        sideItem(key, capitalize(state.conditionNames[condition]), countMatching(key), '') + '</div>';
+    }
+    if (state.forbiddenLicenses.length > 0) {
+      html += '<div class="side-row"><span class="mark no" title="Ruled out by name: ' + escapeHtml(state.forbiddenLicenses.join(', ')) + '">' +
+        icon('cross') + '</span>' + sideItem('forbidden', 'Ruled-out licences', countMatching('forbidden'), '') + '</div>';
+    }
+    html += '<div class="side-heading">Licence</div>';
+    for (const family of licenceFamilies()) {
+      html += sideItem('licence:' + family.label, family.label, family.count, '<i class="dot ' + family.demands + '"></i>');
+    }
+    const services = serviceCounts();
+    if (Object.keys(services).length > 0) html += '<div class="side-heading">Service</div>';
+    for (const service of Object.keys(services).sort()) {
+      html += sideItem('service:' + service, service, services[service], '');
+    }
+    html += '<div class="side-heading">Folder</div>';
+    const folders = folderCounts();
+    for (const folder of Object.keys(folders).sort()) {
+      html += sideItem('folder:' + folder, folder, folders[folder], '');
+    }
+    const sidebar = document.getElementById('sidebar');
+    sidebar.innerHTML = html;
+    for (const button of sidebar.querySelectorAll('[data-filter]')) button.addEventListener('click', onFilterClick);
+    for (const button of sidebar.querySelectorAll('[data-level]')) button.addEventListener('click', onLevelClick);
+    for (const button of sidebar.querySelectorAll('[data-toggle]')) button.addEventListener('click', onToggleClick);
+    const editLevel = document.getElementById('edit-level');
+    if (editLevel) editLevel.addEventListener('click', onEditLevelClick);
+  }
+
+  // `lead` is what goes before the label: a licence's dot, or nothing.
+  function sideItem(key, label, count, lead) {
+    const on = filter === key;
+    const notAllowed = key === 'forbidden' || (key.startsWith('condition:') && state.prohibit.includes(key.slice('condition:'.length)));
+    const wideOnly = key.startsWith('folder:') || key.startsWith('service:');
+    const classes = 'side-item' + (on ? ' on' : '') + (wideOnly ? ' wide-only' : '');
+    const alert = (key === 'problems' || notAllowed) && count > 0 ? ' alert' : '';
+    return '<button class="' + classes + '" data-filter="' + escapeHtml(key) + '" aria-pressed="' + on + '">' + lead +
+      '<span class="label" title="' + escapeHtml(label) + '">' + escapeHtml(label) + '</span><span class="count' + alert + '">' + count + '</span></button>';
+  }
+
+  // Open / Standard / Strict; each button's tooltip says what that level prohibits.
+  function levelSwitchHtml() {
+    let buttons = '';
+    for (const level of Object.keys(state.levels)) {
+      const on = level === state.level;
+      const prohibits = state.levels[level].prohibits.length > 0 ? conditionNamesOf(state.levels[level].prohibits) : 'nothing';
+      buttons += '<button data-level="' + level + '"' + (on ? ' class="on"' : '') + ' aria-pressed="' + on + '" title="' +
+        escapeHtml('For ' + state.levels[level].suits + '. Rules out: ' + prohibits) + '">' + state.levels[level].name + '</button>';
+    }
+    return '<div class="level-switch" role="group" aria-label="Level">' + buttons + '</div>';
+  }
+
+  function markHtml(prohibited) {
+    if (prohibited) return '<span class="mark no" title="Doesn\'t fit this project">' + icon('cross') + '</span>';
+    return '<span class="mark yes" title="Allowed in this project">' + icon('check') + '</span>';
+  }
+
+  // While editing, the ✕ / ✓ in front of a condition: clicking it allows or prohibits that condition in this project.
+  function toggleHtml(condition, prohibited) {
+    const title = prohibited ? "Doesn't fit this project. Click to accept it" : 'Fits this project. Click to rule it out';
+    return '<button class="mark ' + (prohibited ? 'no' : 'yes') + '" data-toggle="' + condition + '" title="' + title + '" aria-label="' + title + '">' +
+      icon(prohibited ? 'cross' : 'check') + '</button>';
+  }
+
+  function conditionNamesOf(conditions) {
+    const names = [];
+    for (const condition of conditions) names.push(state.conditionNames[condition]);
+    return names.join(', ');
+  }
+
+  function renderList() {
+    const shown = shownRows();
+    visibleFiles = [];
+    for (const row of shown) visibleFiles.push(row.file);
+    const list = document.getElementById('list');
+    let body = emptyHtml();
+    if (shown.length > 0) body = layout === 'gallery' ? galleryHtml(shown) : tableHtml(shown);
+    list.innerHTML = problemsPromptHtml() + body;
+    for (const element of list.querySelectorAll('[data-file]')) {
+      element.addEventListener('click', onItemClick);
+      element.addEventListener('keydown', onItemKey);
+    }
+    for (const button of list.querySelectorAll('[data-play]')) button.addEventListener('click', onPlayClick);
+    for (const button of list.querySelectorAll('[data-sort]')) button.addEventListener('click', onSortClick);
+    for (const button of list.querySelectorAll('[data-filter]')) button.addEventListener('click', onFilterClick);
+    for (const image of list.querySelectorAll('img')) image.addEventListener('error', onImageError);
+    renderLayoutSwitch();
+    renderCreditsButton(shown);
+    renderPosition();
+    renderStatusBar();
+  }
+
+  function renderLayoutSwitch() {
+    for (const button of document.querySelectorAll('#layout button')) {
+      button.classList.toggle('on', button.dataset.layout === layout);
+    }
+  }
+
+  // Credits for what is in view, so a search or a folder gives the credits for one video.
+  function renderCreditsButton(shown) {
+    const count = creditRows(shown).length;
+    const button = document.getElementById('copy-credits');
+    button.disabled = count === 0;
+    button.innerHTML = icon('copy') + 'Copy credits' + (count > 0 ? ' <span class="btn-count">' + count + '</span>' : '');
+    button.title = count > 0 ? 'Full credit lines for the ' + plural(count, 'file') + ' in view' : 'Nothing in view needs a credit';
+  }
+
+  function tableHtml(shown) {
+    let head = '<th class="col-thumb"></th>';
+    for (const [key, label, column] of COLUMNS) {
+      const arrow = sortKey === key ? icon(sortDescending ? 'down' : 'up') : '';
+      head += '<th class="' + column + '"><button data-sort="' + key + '"' + (sortKey === key ? ' class="on"' : '') + '>' + label + arrow + '</button></th>';
+    }
+    let body = '';
+    let folder = null;
+    const grouped = sortKey === 'file' && !filter.startsWith('folder:');
+    for (const row of shown) {
+      if (grouped && folderPath(row.file) !== folder) {
+        folder = folderPath(row.file);
+        body += folderRowHtml(folder, countInFolder(shown, folder));
+      }
+      body += rowHtml(row, grouped);
+    }
+    return '<table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
+  // The label spans the thumbnail and name; the other cells mirror the columns, so hiding one on a narrow list hides it here too.
+  function folderRowHtml(folder, count) {
+    let html = '<tr class="folder"><td colspan="2">' + escapeHtml(folder) + '<span class="count">' + count + '</span></td>';
+    for (let i = 1; i < COLUMNS.length; i++) html += '<td class="' + COLUMNS[i][2] + '"></td>';
+    return html + '</tr>';
+  }
+
+  function rowHtml(row, grouped) {
+    const record = row.record;
+    const author = record ? record.author : '';
+    const source = record ? record.source : '';
+    return '<tr class="file' + (selected === row.file ? ' selected' : '') + '" tabindex="0" data-file="' + escapeHtml(row.file) + '">' +
+      '<td class="col-thumb">' + thumbHtml(row) + '</td>' +
+      '<td class="col-name" title="' + escapeHtml(row.file) + '">' + escapeHtml(baseName(row.file)) +
+        (grouped ? '' : '<span class="folder-hint">' + escapeHtml(folderPath(row.file)) + '</span>') + '</td>' +
+      '<td class="col-licence">' + licenceHtml(record) + '</td>' +
+      '<td class="col-author" title="' + escapeHtml(author) + '">' + (author ? escapeHtml(author) : '<span class="muted">—</span>') + '</td>' +
+      '<td class="col-source" title="' + escapeHtml(source) + '">' + (record ? sourceHtml(source, false) : '<span class="muted">—</span>') + '</td>' +
+      '<td class="col-date muted num">' + (record ? escapeHtml(record.retrieved) : '') + '</td>' +
+      '<td class="col-status">' + statusHtml(row) + '</td></tr>';
+  }
+
+  function galleryHtml(shown) {
+    let html = '<div class="gallery">';
+    for (const row of shown) {
+      const flag = row.problems.length > 0 ? '<span class="flag" title="' + escapeHtml(problemTitle(row.problems[0])) + '"></span>' : '';
+      html += '<div class="card' + (selected === row.file ? ' selected' : '') + '" tabindex="0" role="button" data-file="' + escapeHtml(row.file) + '">' +
+        '<div class="card-media">' + mediaHtml(row) + flag + '</div>' +
+        '<div class="card-name" title="' + escapeHtml(row.file) + '">' + escapeHtml(baseName(row.file)) + '</div>' + licenceHtml(row.record) + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  // Above any view but Problems, a one-line nudge while files need attention.
+  function problemsPromptHtml() {
+    const count = countMatching('problems');
+    if (count === 0 || filter === 'problems') return '';
+    return '<div class="prompt">' + icon('alert') + '<span>' + plural(count, 'file') + (count === 1 ? ' needs' : ' need') + ' attention</span>' +
+      '<button class="btn" data-filter="problems">Show problems</button></div>';
+  }
+
+  function emptyHtml() {
+    if (search) return '<p class="empty">No files match “' + escapeHtml(search) + '”</p>';
+    if (rows.length === 0) {
+      return '<p class="empty">No records yet. Add one with<br><code>' + escapeHtml(state.tool) + ' add &lt;file&gt; --source &lt;URL&gt;</code></p>';
+    }
+    if (filter === 'problems') return '<p class="empty">' + icon('check') + 'No problems</p>';
+    return '<p class="empty">Nothing here</p>';
+  }
+
+  function mediaHtml(row) {
+    if (isGone(row)) return 'MISSING';
+    if (isAudio(row.file)) return playButton(row.file);
+    if (isImage(row.file)) return '<img loading="lazy" decoding="async" alt="" src="' + thumbUrl(row.file) + '" data-type="' + extension(row.file) + '">';
+    if (isVideo(row.file)) {
+      return '<img loading="lazy" decoding="async" alt="" src="' + thumbUrl(row.file) + '" data-type="' + extension(row.file) + '">' +
+        '<span class="video-badge" title="Video">' + icon('play') + '</span>';
+    }
+    return extension(row.file);
+  }
+
+  function thumbHtml(row) {
+    if (isGone(row)) return '<div class="thumb gone" title="File missing">' + icon('cross') + '</div>';
+    if (isAudio(row.file)) return playButton(row.file);
+    if (!isImage(row.file) && !isVideo(row.file)) return '<div class="thumb">' + extension(row.file) + '</div>';
+    return '<img class="thumb" loading="lazy" decoding="async" alt="" src="' + thumbUrl(row.file) + '" data-type="' + extension(row.file) + '">';
+  }
+
+  function playButton(file) {
+    const on = playing === file;
+    return '<button class="thumb' + (on ? ' on' : '') + '" data-play="' + escapeHtml(file) + '" aria-label="' + (on ? 'Pause' : 'Play') + '">' +
+      icon(on ? 'pause' : 'play') + '</button>';
+  }
+
+  function licenceHtml(record) {
+    if (!record) return '<span class="lic muted"><i class="dot"></i><span class="lic-name">Not recorded</span></span>';
+    return '<span class="lic" title="' + escapeHtml(record.licenseLabel + ', ' + state.demandLabels[record.demands]) + '"><i class="dot ' + record.demands + '"></i>' +
+      '<span class="lic-name">' + escapeHtml(shortLicense(record)) + '</span></span>';
+  }
+
+  function shortLicense(record) {
+    return record.license.startsWith('OFL') ? 'OFL' : record.licenseLabel;
+  }
+
+  function statusHtml(row) {
+    if (row.problems.length > 0) {
+      const more = row.problems.length > 1 ? ' +' + (row.problems.length - 1) : '';
+      const title = escapeHtml(problemTitle(row.problems[0]) + more);
+      return '<span class="problem-text" title="' + title + '">' + icon('alert') + '<span class="status-text">' + title + '</span></span>';
+    }
+    if (row.record.needsCredit) return '<span class="muted status-text">Credit needed</span>';
+    return '';
+  }
+
+  // Selection only toggles classes in the list, so its scroll and focus stay put.
+  function selectFile(file) {
+    selected = file;
+    for (const element of document.querySelectorAll('#list [data-file]')) {
+      element.classList.toggle('selected', element.dataset.file === file);
+    }
+    renderInspector();
+  }
+
+  function renderInspector() {
+    const row = findRow(selected);
+    document.body.classList.toggle('has-selection', row !== null);
+    const inspector = document.getElementById('inspector');
+    if (!row) {
+      inspector.innerHTML = '';
+      return;
+    }
+    inspector.innerHTML = inspectorBarHtml() + previewHtml(row) +
+      '<div class="details">' + headerHtml(row) + problemsHtml(row) + recordHtml(row.record) + actionsHtml(row) + '</div>';
+    renderPosition();
+    document.getElementById('close').addEventListener('click', clearSelection);
+    for (const button of inspector.querySelectorAll('[data-step]')) button.addEventListener('click', onStepClick);
+    for (const button of inspector.querySelectorAll('[data-copy]')) button.addEventListener('click', onCopyClick);
+    for (const button of inspector.querySelectorAll('[data-review]')) button.addEventListener('click', onReviewClick);
+    const audio = inspector.querySelector('audio');
+    if (audio) {
+      audio.addEventListener('play', stopListPlayer);
+      attachWaveform(row.file);
+    }
+    const image = inspector.querySelector('.preview img');
+    if (image) {
+      image.addEventListener('error', onImageError);
+      showImageSize(image, row);
+    }
+    const video = inspector.querySelector('video');
+    if (video) {
+      video.addEventListener('play', stopListPlayer);
+      video.addEventListener('loadedmetadata', onVideoMetadata);
+    }
+  }
+
+  function inspectorBarHtml() {
+    return '<div class="inspector-bar"><span class="num" id="position"></span><span class="spacer"></span>' +
+      '<button class="icon-button" data-step="-1" aria-label="Previous file" title="Previous (↑)">' + icon('up') + '</button>' +
+      '<button class="icon-button" data-step="1" aria-label="Next file" title="Next (↓)">' + icon('down') + '</button>' +
+      '<button class="icon-button" id="close" aria-label="Close" title="Close (Esc)">' + icon('close') + '</button></div>';
+  }
+
+  // "4 of 15": where the selected file sits among the files in view.
+  function renderPosition() {
+    const position = document.getElementById('position');
+    if (!position) return;
+    const index = visibleFiles.indexOf(selected);
+    position.textContent = index === -1 ? '' : (index + 1) + ' of ' + visibleFiles.length;
+  }
+
+  function previewHtml(row) {
+    if (isGone(row)) return '<div class="preview">FILE MISSING</div>';
+    if (isImage(row.file)) {
+      return '<div class="preview checker"><a href="' + fileUrl(row.file) + '" target="_blank" rel="noopener" title="Open full size"><img decoding="async" alt="" src="' + fileUrl(row.file) + '" data-type="' + extension(row.file) + '"></a></div>';
+    }
+    if (isAudio(row.file)) {
+      return '<div class="preview"><canvas id="wave" aria-label="Waveform: click to seek"></canvas><audio controls preload="metadata" src="' + fileUrl(row.file) + '"></audio></div>';
+    }
+    if (isVideo(row.file)) return '<div class="preview"><video controls preload="metadata" src="' + fileUrl(row.file) + '"></video></div>';
+    return '<div class="preview">' + icon('file') + extension(row.file) + '</div>';
+  }
+
+  function headerHtml(row) {
+    const meta = [escapeHtml(folderPath(row.file))];
+    if (row.record && row.record.size !== null) meta.push(formatSize(row.record.size));
+    return '<h2>' + escapeHtml(baseName(row.file)) + '</h2><p class="meta num" id="meta">' + meta.join(' · ') + '</p>';
+  }
+
+  function problemsHtml(row) {
+    let html = '';
+    for (const problem of row.problems) {
+      html += '<div class="problem"><b>' + icon('alert') + escapeHtml(problemTitle(problem)) + '</b>' +
+        (DETAILED_PROBLEMS.includes(problem.kind) ? '<p>' + escapeHtml(problemDetail(problem)) + '</p>' : '') +
+        '<div class="command"><code>' + escapeHtml(problem.fix) + '</code>' + copyButton(problem.fix, 'Fix copied') + '</div></div>';
+    }
+    return html;
+  }
+
+  function recordHtml(record) {
+    if (!record) return '';
+    let html = '<dl>' +
+      '<dt>Licence</dt><dd>' + licenceLinkHtml(record) + '</dd>' +
+      (record.service ? '<dt>Service</dt><dd>' + escapeHtml(record.service) +
+        ' <span class="muted">terms checked ' + escapeHtml(record.serviceChecked) + '</span></dd>' : '') +
+      (record.grantedBy ? '<dt>Granted by</dt><dd title="The site can\'t prove the uploader owned the work. If it may be someone else\'s (a famous photo, a brand), check.">' +
+        escapeHtml(record.grantedBy) + ', <span class="muted">on the uploader\'s word</span></dd>' : '') +
+      '<dt>Commercial</dt><dd>' + permissionHtml(record.permissions.commercial) + '</dd>' +
+      '<dt>Edits</dt><dd>' + permissionHtml(record.permissions.changes) + '</dd>' +
+      (record.permissions.shareAlike ? '<dt>Share-alike</dt><dd class="check">Your work takes this licence</dd>' : '') +
+      (record.title ? '<dt>Title</dt><dd>' + escapeHtml(record.title) + '</dd>' : '') +
+      '<dt>Author</dt><dd>' + authorHtml(record) + '</dd>' +
+      '<dt>Source</dt><dd' + (hostOf(record.source) ? ' class="clip" title="' + escapeHtml(readableUrl(record.source)) + '"' : '') + '>' +
+        sourceHtml(record.source, true) + '</dd>' +
+      '<dt>Retrieved</dt><dd class="num">' + escapeHtml(record.retrieved) + '</dd>' +
+      '<dt>Reviewed</dt><dd class="num">' + (record.reviewed ? 'by a person, ' + escapeHtml(record.reviewed) : '<span class="muted">not yet</span>') + '</dd>' +
+      (record.changes ? '<dt>Changes</dt><dd>' + escapeHtml(record.changes) + '</dd>' : '') +
+      (record.notes ? '<dt>Notes</dt><dd>' + escapeHtml(record.notes) + '</dd>' : '') +
+      '<dt>SHA-256</dt><dd class="mono muted" title="' + escapeHtml(record.sha256) + '">' + escapeHtml(record.sha256.slice(0, 16)) + '…</dd></dl>';
+    if (record.needsCredit) {
+      html += '<h3>Credit</h3>' +
+        creditHtml('On screen', record.credit, 'Short credit copied') + creditHtml('Under the post', record.attribution, 'Full credit copied');
+    }
+    if (record.obligations.length > 0) {
+      html += '<h3>You must</h3><ul class="duties">';
+      for (const obligation of record.obligations) html += '<li>' + escapeHtml(obligation) + '</li>';
+      html += '</ul>';
+    }
+    return html;
+  }
+
+  function creditHtml(where, text, toast) {
+    return '<div class="credit"><span><small>' + where + '</small>' + escapeHtml(text) + '</span>' + copyButton(text, toast) + '</div>';
+  }
+
+  function licenceLinkHtml(record) {
+    const label = record.licenseUrl
+      ? '<a href="' + escapeHtml(record.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(record.licenseLabel) + '</a>'
+      : escapeHtml(record.licenseLabel);
+    return '<span class="lic"><i class="dot ' + record.demands + '"></i>' + label + '<span class="muted">' + state.demandLabels[record.demands] + '</span></span>';
+  }
+
+  // What the licence itself says about commercial use or edits.
+  function permissionHtml(permission) {
+    if (permission === 'yes') return '<span class="verdict yes">' + icon('check') + 'Licence allows</span>';
+    if (permission === 'no') return '<span class="verdict no">' + icon('cross') + 'Licence doesn\'t allow</span>';
+    return '<span class="verdict check">' + icon('question') + 'Check the terms</span>';
+  }
+
+  // An author is only missing when the licence asks for a credit.
+  function authorHtml(record) {
+    if (record.author) return escapeHtml(record.author);
+    return record.needsCredit ? '<span class="no">Missing</span>' : '<span class="muted">Not needed</span>';
+  }
+
+  function sourceHtml(source, full) {
+    if (!source) return '<span class="muted">—</span>';
+    const host = hostOf(source);
+    if (!host) return '<span class="muted">' + escapeHtml(source) + '</span>';
+    return '<a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(full ? readableUrl(source).replace(/^https?:\/\//, '') : host) + '</a>';
+  }
+
+  function actionsHtml(row) {
+    let html = '<div class="actions">';
+    if (row.record && hostOf(row.record.source)) {
+      html += '<a class="btn" href="' + escapeHtml(row.record.source) + '" target="_blank" rel="noopener noreferrer">' + icon('external') + 'Open source</a>';
+    }
+    if (row.record && !SNAPSHOT) {
+      const reviewed = Boolean(row.record.reviewed);
+      html += '<button class="btn' + (reviewed ? '' : ' primary') + '" data-review="' + !reviewed + '" title="' +
+        (reviewed ? 'Take back the review mark' : 'You checked this record against its source') + '">' + icon('check') +
+        (reviewed ? 'Unmark reviewed' : 'Mark reviewed') + '</button>';
+    }
+    return html + '<button class="btn" data-copy="' + escapeHtml(row.file) + '" data-toast="Path copied">' + icon('copy') + 'Copy path</button></div>' +
+      '<p class="disclaimer">The record you or your agent made, not legal advice: the licence\'s own text decides.</p>';
+  }
+
+  function copyButton(text, toast) {
+    return '<button class="icon-button" title="Copy" aria-label="Copy" data-copy="' + escapeHtml(text) + '" data-toast="' + escapeHtml(toast) + '">' + icon('copy') + '</button>';
+  }
+
+  function renderStatusBar() {
+    let html = '';
+    if (state) {
+      const problemCount = countMatching('problems');
+      const files = visibleFiles.length === rows.length ? plural(rows.length, 'file') : visibleFiles.length + ' of ' + plural(rows.length, 'file');
+      html += '<span>' + files + '</span>' + (problemCount > 0
+        ? '<span class="bad">' + plural(problemCount, 'file') + ' with problems</span>'
+        : '<span class="good">No problems</span>');
+    }
+    html += '<span class="spacer"></span>';
+    if (SNAPSHOT && state) html += '<span>Read-only snapshot, ' + escapeHtml(state.snapshot) + '</span>';
+    else if (offline) html += '<span class="live offline">' + (SNAPSHOT ? "Couldn't load state.json" : 'Offline: is serve still running?') + '</span>';
+    else if (lastChange) html += '<span class="live" title="Follows licenses.json as it changes">Updated ' + lastChange.toLocaleTimeString() + '</span>';
+    document.getElementById('statusbar').innerHTML = html;
+  }
+
+  function renderPlayButtons() {
+    for (const button of document.querySelectorAll('#list [data-play]')) {
+      const on = button.dataset.play === playing;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-label', on ? 'Pause' : 'Play');
+      button.innerHTML = icon(on ? 'pause' : 'play');
+    }
+  }
+
+  function icon(name) {
+    return '<svg class="icon' + (SOLID_ICONS.includes(name) ? ' solid' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+  }
+
+  // ---- media ----
+
+  // Some .svg files are parts meant for inlining, not images: show the file type instead of a broken image.
+  function onImageError(event) {
+    const image = event.currentTarget;
+    const label = document.createElement('span');
+    label.className = image.className;
+    label.textContent = image.dataset.type;
+    if (image.parentElement.tagName === 'A') image.parentElement.replaceWith(label);
+    else image.replaceWith(label);
+  }
+
+  async function showImageSize(image, row) {
+    try {
+      await image.decode();
+    } catch {
+      return;
+    }
+    const meta = document.getElementById('meta');
+    if (meta && selected === row.file) meta.innerHTML += ' · ' + image.naturalWidth + ' × ' + image.naturalHeight;
+  }
+
+  // Resolution and length, once the browser has read the video's header.
+  function onVideoMetadata(event) {
+    const video = event.currentTarget;
+    const meta = document.getElementById('meta');
+    const seconds = Math.round(video.duration);
+    const length = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    if (meta) meta.innerHTML += ' · ' + video.videoWidth + ' × ' + video.videoHeight + ' · ' + length;
+  }
+
+  // Decoded once per file and cached; the played part is drawn in the accent colour, and a click seeks.
+  async function attachWaveform(file) {
+    if (!waveforms[file]) {
+      try {
+        const response = await fetch(fileUrl(file));
+        const decoded = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await response.arrayBuffer());
+        waveforms[file] = peaksOf(decoded.getChannelData(0), 110);
+      } catch {
+        return;
+      }
+    }
+    const canvas = document.getElementById('wave');
+    const audio = document.querySelector('#inspector audio');
+    if (!canvas || !audio || selected !== file) return;
+    drawWaveform(0);
+    audio.addEventListener('timeupdate', onAudioTime);
+    canvas.addEventListener('click', onWaveClick);
+  }
+
+  function peaksOf(samples, count) {
+    const peaks = [];
+    const step = Math.max(1, Math.floor(samples.length / count));
+    let loudest = 0.0001;
+    for (let i = 0; i < count; i++) {
+      let peak = 0;
+      for (let j = i * step; j < Math.min(samples.length, (i + 1) * step); j += 16) {
+        peak = Math.max(peak, Math.abs(samples[j]));
+      }
+      peaks.push(peak);
+      loudest = Math.max(loudest, peak);
+    }
+    for (let i = 0; i < peaks.length; i++) peaks[i] = peaks[i] / loudest;
+    return peaks;
+  }
+
+  function drawWaveform(progress) {
+    const canvas = document.getElementById('wave');
+    const peaks = waveforms[selected];
+    if (!canvas || !peaks) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * ratio;
+    canvas.height = canvas.clientHeight * ratio;
+    const context = canvas.getContext('2d');
+    const styles = getComputedStyle(document.body);
+    const slot = canvas.width / peaks.length;
+    const middle = canvas.height / 2;
+    for (let i = 0; i < peaks.length; i++) {
+      const height = Math.max(1.5 * ratio, peaks[i] * canvas.height * 0.9);
+      context.fillStyle = i / peaks.length < progress ? styles.getPropertyValue('--accent') : styles.getPropertyValue('--grey');
+      context.fillRect(i * slot + slot * 0.25, middle - height / 2, Math.max(ratio, slot * 0.5), height);
+    }
+  }
+
+  function onAudioTime(event) {
+    const audio = event.currentTarget;
+    drawWaveform(audio.duration ? audio.currentTime / audio.duration : 0);
+  }
+
+  function onWaveClick(event) {
+    const audio = document.querySelector('#inspector audio');
+    if (!audio || !audio.duration) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    audio.currentTime = ((event.clientX - box.left) / box.width) * audio.duration;
+    if (audio.paused) audio.play();
+  }
+
+  // ---- actions ----
+
+  // A ready-to-paste instruction for a coding agent working in the project.
+  function agentTask() {
+    let task = 'In ' + state.projectDir + ', fix these licence problems. Follow ' + state.agentsGuide +
+      ' (run the tool as `' + state.tool + '`); never invent a licence or an author.\n';
+    for (const problem of state.problems) {
+      task += '- ' + problem.file + ': ' + problem.message + ' (fix: ' + problem.fix + ')\n';
+    }
+    return task;
+  }
+
+  function creditRows(shown) {
+    const result = [];
+    for (const row of shown) {
+      if (row.record && row.record.needsCredit) result.push(row);
+    }
+    return result;
+  }
+
+  // Ready for a caption or a description box: the full credit, one line per file in view.
+  function creditLines() {
+    let text = '';
+    for (const row of creditRows(shownRows())) text += row.record.attribution + '\n';
+    return text;
+  }
+
+  async function copyText(text, message) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(message);
+    } catch {
+      window.prompt('Copy this:', text);
+    }
+  }
+
+  function showToast(message, iconName) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = icon(iconName || 'check') + escapeHtml(message);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 1600);
+  }
+
+  function hideToast() {
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  function onAgentTaskClick() {
+    copyText(agentTask(), 'Agent task copied');
+  }
+
+  function onCopyCreditsClick() {
+    copyText(creditLines(), 'Credits copied');
+  }
+
+  function onCopyClick(event) {
+    event.stopPropagation();
+    copyText(event.currentTarget.dataset.copy, event.currentTarget.dataset.toast || 'Copied');
+  }
+
+  // One shared player for the list and gallery: starting a sound stops the one before, and the details panel's.
+  function onPlayClick(event) {
+    event.stopPropagation();
+    const file = event.currentTarget.dataset.play;
+    if (playing === file) {
+      player.pause();
+      playing = null;
+    } else {
+      const panelAudio = document.querySelector('#inspector audio');
+      if (panelAudio) panelAudio.pause();
+      player.src = fileUrl(file);
+      player.play();
+      playing = file;
+    }
+    renderPlayButtons();
+  }
+
+  function onPlayEnded() {
+    playing = null;
+    renderPlayButtons();
+  }
+
+  function stopListPlayer() {
+    if (playing === null) return;
+    player.pause();
+    playing = null;
+    renderPlayButtons();
+  }
+
+  function onSortClick(event) {
+    event.stopPropagation();
+    const key = event.currentTarget.dataset.sort;
+    sortDescending = sortKey === key ? !sortDescending : false;
+    sortKey = key;
+    renderList();
+  }
+
+  function onFilterClick(event) {
+    filter = event.currentTarget.dataset.filter;
+    renderSidebar();
+    renderList();
+    document.getElementById('list').scrollTop = 0;
+  }
+
+  function onEditLevelClick() {
+    editingLevel = !editingLevel;
+    renderSidebar();
+  }
+
+  function onLevelClick(event) {
+    const level = event.currentTarget.dataset.level;
+    if (level !== state.level) postChange('/api/policy', { level: level }, 'This project: ' + state.levels[level].name);
+  }
+
+  function onToggleClick(event) {
+    const condition = event.currentTarget.dataset.toggle;
+    const name = capitalize(state.conditionNames[condition]);
+    if (state.prohibit.includes(condition)) postChange('/api/policy', { allow: condition }, name + ': fits this project');
+    else postChange('/api/policy', { prohibit: condition }, name + ": doesn't fit this project");
+  }
+
+  function onReviewClick(event) {
+    const reviewed = event.currentTarget.dataset.review === 'true';
+    postChange('/api/review', { file: selected, reviewed: reviewed }, reviewed ? 'Marked reviewed' : 'Review mark taken back');
+  }
+
+  // The page's writes (the level, review marks). The server writes licenses.json; the page then reloads it like any
+  // other change.
+  async function postChange(path, change, message) {
+    let response;
+    try {
+      response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(change) });
+    } catch {
+      showToast('Not saved: is serve still running?', 'alert');
+      return;
+    }
+    if (!response.ok) {
+      showToast('Not saved: ' + (await response.text() || response.status), 'alert');
+      return;
+    }
+    showToast(message);
+    await load();
+  }
+
+  function onLayoutClick(event) {
+    layout = event.currentTarget.dataset.layout;
+    localStorage.setItem(LAYOUT_KEY, layout);
+    renderList();
+  }
+
+  function onItemClick(event) {
+    selectFile(event.currentTarget.dataset.file);
+  }
+
+  function onItemKey(event) {
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    selectFile(event.currentTarget.dataset.file);
+  }
+
+  function onStepClick(event) {
+    step(Number(event.currentTarget.dataset.step));
+  }
+
+  // Moves the selection through the files in view, keeping the item on screen and focused.
+  function step(direction) {
+    const next = selected === null ? 0 : visibleFiles.indexOf(selected) + direction;
+    if (next < 0 || next >= visibleFiles.length) return;
+    selectFile(visibleFiles[next]);
+    const item = document.querySelector('#list [data-file="' + CSS.escape(visibleFiles[next]) + '"]');
+    if (!item) return;
+    item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: 'nearest' });
+  }
+
+  function clearSelection() {
+    if (selected === null) return;
+    const file = selected;
+    selectFile(null);
+    const item = document.querySelector('#list [data-file="' + CSS.escape(file) + '"]');
+    if (item) item.focus();
+  }
+
+  function onSearch(event) {
+    search = event.target.value;
+    renderList();
+  }
+
+  // '/' jumps to search, ↑ ↓ step through the files in view (← → too in the gallery), Esc closes the details.
+  function onKey(event) {
+    const ownKeys = event.target.tagName === 'INPUT' || event.target.tagName === 'AUDIO';
+    const back = event.key === 'ArrowUp' || (layout === 'gallery' && event.key === 'ArrowLeft');
+    const forward = event.key === 'ArrowDown' || (layout === 'gallery' && event.key === 'ArrowRight');
+    if (event.key === '/' && !ownKeys) {
+      event.preventDefault();
+      document.getElementById('search').focus();
+    } else if (event.key === 'Escape') {
+      if (event.target.tagName === 'INPUT') event.target.blur();
+      else clearSelection();
+    } else if ((back || forward) && !ownKeys) {
+      event.preventDefault();
+      step(forward ? 1 : -1);
+    }
+  }
+
+  // ---- helpers ----
+
+  function problemTitle(problem) {
+    if (problem.kind === 'incomplete') return problem.message.includes('author') ? 'No author' : 'No source';
+    return PROBLEM_TITLES[problem.kind] || capitalize(problem.message);
+  }
+
+  // "doesn't fit this project: needs a credit" under the title "Doesn't fit this project" → just "Needs a credit".
+  function problemDetail(problem) {
+    if (problem.kind === 'prohibited') return capitalize(problem.message.slice(problem.message.indexOf(': ') + 2));
+    return capitalize(problem.message);
+  }
+
+  function familyOf(row) {
+    return row.record ? row.record.family : 'Not recorded';
+  }
+
+  function countInFolder(shown, folder) {
+    let count = 0;
+    for (const row of shown) {
+      if (folderPath(row.file) === folder) count++;
+    }
+    return count;
+  }
+
+  function isGone(row) {
+    for (const problem of row.problems) {
+      if (problem.kind === 'missing') return true;
+    }
+    return false;
+  }
+
+  function findRow(file) {
+    for (const row of rows) {
+      if (row.file === file) return row;
+    }
+    return null;
+  }
+
+  function hostOf(source) {
+    if (!/^https?:\/\//.test(source || '')) return '';
+    try {
+      return new URL(source).hostname.replace(/^www\./, '');
+    } catch {
+      return '';
+    }
+  }
+
+  function readableUrl(source) {
+    try {
+      return decodeURI(source);
+    } catch {
+      return source;
+    }
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+
+  function plural(count, word) {
+    return count + ' ' + word + (count === 1 ? '' : 's');
+  }
+
+  function isImage(file) {
+    return /\.(jpe?g|png|webp|gif|svg|avif)$/i.test(file);
+  }
+
+  function isVideo(file) {
+    return /\.(mp4|m4v|webm|mov)$/i.test(file);
+  }
+
+  function isAudio(file) {
+    return /\.(mp3|wav|ogg|oga|opus|flac|m4a|aac)$/i.test(file);
+  }
+
+  function fileUrl(file) {
+    if (SNAPSHOT) return 'files/' + pathUrl(file);
+    return '/file?path=' + encodeURIComponent(file);
+  }
+
+  // A small version for the list and the gallery; the details panel shows the original.
+  function thumbUrl(file) {
+    if (SNAPSHOT) return state.thumbnails[file] ? pathUrl(state.thumbnails[file]) : fileUrl(file);
+    return '/thumb?path=' + encodeURIComponent(file);
+  }
+
+  // 'assets/a b.jpg' → 'assets/a%20b.jpg': each part encoded, the slashes kept.
+  function pathUrl(path) {
+    const parts = [];
+    for (const part of path.split('/')) parts.push(encodeURIComponent(part));
+    return parts.join('/');
+  }
+
+  function extension(file) {
+    return escapeHtml(file.split('.').pop().toUpperCase().slice(0, 4));
+  }
+
+  function baseName(file) {
+    return file.split('/').pop();
+  }
+
+  function folderPath(file) {
+    return file.split('/').slice(0, -1).join('/') || '.';
+  }
+
+  function capitalize(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function escapeHtml(text) {
+    return String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  }
+
+  document.getElementById('search').addEventListener('input', onSearch);
+  document.getElementById('agent-task').addEventListener('click', onAgentTaskClick);
+  document.getElementById('copy-credits').addEventListener('click', onCopyCreditsClick);
+  for (const button of document.querySelectorAll('#layout button')) button.addEventListener('click', onLayoutClick);
+  document.addEventListener('keydown', onKey);
+  player.addEventListener('ended', onPlayEnded);
+  load();
+  if (!SNAPSHOT) setInterval(load, 4000);
+</script>
+</body>
+</html>
