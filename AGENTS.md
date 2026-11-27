@@ -97,6 +97,8 @@ Every problem line comes with its fix. Run the fix; don't edit `licenses.json` t
 - **Never write `sha256` yourself**, and never edit records by hand; `add` again instead (flags override, the rest is kept).
 - **Never change `forbidden`, `level`, `prohibit` or `allow`**: not with `policy` flags, not in the page. That is the
   human's decision. `policy` with no flags is fine: it shows the level and the files that break it.
+- **Never mark a file reviewed** (`review`, or **Mark reviewed** in the page): that is a person's check that the record
+  matches its source. Re-adding a file with different details clears its mark; that's expected, not a problem to fix.
 - **Don't download in bulk without pauses.** Commons rate-limits image downloads; leave a few seconds between them.
   Never put anyone's personal email in a User-Agent or a request.
 - Licence ids: `PD`, `CC0-1.0`, `CC-BY-<version>`, `CC-BY-SA-<version>`, `CC-BY-NC-<version>`, `CC-BY-ND-<version>`,

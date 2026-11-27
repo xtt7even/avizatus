@@ -1,7 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // The page over a project's ledger, on 127.0.0.1 only: every file with its licence, what it asks, and any problem.
-// It reads everything and writes one thing, the project's level, and only when asked by the page itself.
+// It reads everything and writes two things, the project's level and a person's review marks, only when asked by the
+// page itself.
 // What it shows is the record you or your agent made, not legal advice.
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
@@ -17,8 +18,8 @@ import type { Problem } from './check.ts';
 import { attributionLine, creditLine } from './credits.ts';
 import { DEMAND_LABELS, isForbidden, licenseFamily, recordTerms } from './licenses.ts';
 import type { Demands, LicensePermissions } from './licenses.ts';
-import { findRecord, readManifest, writeManifest } from './manifest.ts';
-import type { AssetRecord } from './manifest.ts';
+import { findRecord, localDate, markReviewed, readManifest, writeManifest } from './manifest.ts';
+import type { AssetRecord, Manifest } from './manifest.ts';
 import { CONDITIONS, LEVELS, applyPolicyChange, conditionsOf, prohibitedConditions } from './policy.ts';
 import type { Level, PolicyChange } from './policy.ts';
 
@@ -115,7 +116,7 @@ export async function serve(projectDir: string, port: number): Promise<void> {
 
   // Only this machine's own names: a web page can't reach the ledger by pointing a domain at 127.0.0.1.
   const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
-  // The one write (the project's level) is accepted only from this page, not from another site open in the browser.
+  // The writes (the level, review marks) are accepted only from this page, not from another site open in the browser.
   const allowedOrigins = [`http://127.0.0.1:${port}`, `http://localhost:${port}`];
 
   async function handleRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -125,8 +126,8 @@ export async function serve(projectDir: string, port: number): Promise<void> {
     }
     const url = new URL(request.url ?? '/', 'http://127.0.0.1');
     try {
-      if (request.method === 'POST' && url.pathname === '/api/policy') {
-        await changePolicyFromPage(projectDir, request, response, allowedOrigins);
+      if (request.method === 'POST' && (url.pathname === '/api/policy' || url.pathname === '/api/review')) {
+        await changeFromPage(projectDir, url.pathname, request, response, allowedOrigins);
       } else if (request.method !== 'GET' && request.method !== 'HEAD') {
         response.writeHead(405, { allow: 'GET, HEAD' }).end();
       } else if (url.pathname === '/') {
@@ -148,9 +149,10 @@ export async function serve(projectDir: string, port: number): Promise<void> {
   }
 }
 
-// The page's one write: the level and conditions. It must come from the page's own origin with a JSON body; another
-// site can't send that, because the browser would first ask this server for permission and never get it.
-async function changePolicyFromPage(projectDir: string, request: IncomingMessage, response: ServerResponse, allowedOrigins: string[]): Promise<void> {
+// The page's writes: the level and conditions (/api/policy) or a review mark (/api/review). A write must come from the
+// page's own origin with a JSON body; another site can't send that, because the browser would first ask this server
+// for permission and never get it.
+async function changeFromPage(projectDir: string, path: string, request: IncomingMessage, response: ServerResponse, allowedOrigins: string[]): Promise<void> {
   const json = (request.headers['content-type'] ?? '').startsWith('application/json');
   if (!allowedOrigins.includes(request.headers.origin ?? '') || !json) {
     response.writeHead(403).end();
@@ -159,13 +161,22 @@ async function changePolicyFromPage(projectDir: string, request: IncomingMessage
   const body = await readBody(request, 10_000);
   try {
     const manifest = readManifest(projectDir);
-    applyPolicyChange(manifest, policyChangeFrom(JSON.parse(body)));
+    const change: unknown = JSON.parse(body);
+    if (path === '/api/policy') applyPolicyChange(manifest, policyChangeFrom(change));
+    else markReviewedFrom(manifest, change);
     writeManifest(projectDir, manifest);
   } catch (error) {
     response.writeHead(400, { 'content-type': 'text/plain' }).end(error instanceof Error ? error.message : String(error));
     return;
   }
   response.writeHead(204).end();
+}
+
+// { file, reviewed: true | false }
+function markReviewedFrom(manifest: Manifest, value: unknown): void {
+  const fields = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+  if (typeof fields.file !== 'string' || typeof fields.reviewed !== 'boolean') throw new Error('expected { file, reviewed }');
+  markReviewed(manifest, fields.file, fields.reviewed, localDate());
 }
 
 function policyChangeFrom(value: unknown): PolicyChange {

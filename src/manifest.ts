@@ -19,6 +19,7 @@ export interface AssetRecord {
   sha256: string; // written by `add`, so a swapped file shows up in `check`
   changes?: string; // what was done to it: 'cropped', 'border shaved', 'animated'
   notes?: string;
+  reviewed?: string; // YYYY-MM-DD: when a person checked this record against its source; cleared when the record changes
 }
 
 export interface Manifest {
@@ -106,6 +107,27 @@ export function upsertRecord(manifest: Manifest, record: AssetRecord): void {
   } else {
     manifest.assets.push(record);
   }
+}
+
+// Today in the person's own time zone, YYYY-MM-DD.
+export function localDate(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+// A person's mark that the record matches its source, or its removal. Only people set it; agents never do.
+export function markReviewed(manifest: Manifest, file: string, reviewed: boolean, today: string): AssetRecord {
+  const record = findRecord(manifest, file);
+  if (!record) throw new Error(`${file} has no record to review`);
+  if (reviewed) record.reviewed = today;
+  else delete record.reviewed;
+  return record;
+}
+
+// Whether a re-added record differs in anything a reviewer checked; notes and dates don't count.
+export function recordChanged(before: AssetRecord, after: AssetRecord): boolean {
+  return before.license !== after.license || before.author !== after.author || before.source !== after.source ||
+    before.title !== after.title || before.changes !== after.changes || before.sha256 !== after.sha256;
 }
 
 export function removeRecord(manifest: Manifest, file: string): boolean {

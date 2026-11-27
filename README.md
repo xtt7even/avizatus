@@ -44,6 +44,7 @@ node ../avizatus/src/cli.ts check        # exit 1 on any problem; --online re-as
 node ../avizatus/src/cli.ts credits      # regenerates the credits Markdown
 node ../avizatus/src/cli.ts policy --level commercial   # see "Levels and conditions"
 node ../avizatus/src/cli.ts serve        # http://127.0.0.1:4600
+node ../avizatus/src/cli.ts review assets/photo.jpg   # a person's mark: checked against its source
 ```
 
 To make agents use it, add one line to the project's `CLAUDE.md` / `AGENTS.md`:
@@ -131,10 +132,18 @@ any problem with its fix. ↑ ↓ step through the files, `/` searches, Esc clos
 clipboard as a ready-to-paste instruction for an agent.
 
 **Edit** next to the sidebar's level shows a switch for the level and makes the ✕ / ✓ in front of each condition
-rule it out or accept it (until **Done**, so a stray click changes nothing): the same as `policy --level / --prohibit / --allow`, written to `licenses.json`. That is the page's only write.
-The server accepts it only from the page itself (its own origin, a JSON body), so another site open in the browser
-can't change it. Records stay read-only. The server listens on 127.0.0.1 only, and the page redraws whenever the
-ledger changes, so you can watch an agent fill it.
+rule it out or accept it (until **Done**, so a stray click changes nothing): the same as `policy --level / --prohibit /
+--allow`, written to `licenses.json`. **Mark reviewed** in the details panel is the other write (see below). The server
+accepts both only from the page itself (its own origin, a JSON body), so another site open in the browser can't make
+them. Records stay read-only otherwise. The server listens on 127.0.0.1 only, and the page redraws whenever the ledger
+changes, so you can watch an agent fill it.
+
+## Reviewing
+
+Agents fill the ledger; a person checks it. Once you've compared a record with its source (the licence, the author,
+the page), mark it reviewed: **Mark reviewed** in the page, or `review <file>` (`--clear` takes it back). The sidebar's
+**Not reviewed** lists what's left. A mark holds only while the record stays as it was: if an `add` changes its
+licence, author, source, title or changes, or the file itself changes, the mark is cleared. Agents never set it.
 
 ## `licenses.json`
 

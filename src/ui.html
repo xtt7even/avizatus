@@ -362,6 +362,7 @@
     if (key === 'all') return true;
     if (key === 'problems') return row.problems.length > 0;
     if (key === 'credit') return row.record !== null && row.record.needsCredit;
+    if (key === 'unreviewed') return row.record !== null && !row.record.reviewed;
     if (key === 'forbidden') return row.record !== null && row.record.forbidden;
     if (key.startsWith('condition:')) return row.record !== null && row.record.conditions.includes(key.slice('condition:'.length));
     if (key.startsWith('licence:')) return familyOf(row) === key.slice('licence:'.length);
@@ -470,7 +471,8 @@
 
   function renderSidebar() {
     let html = '<div class="side-heading">Files</div>' + sideItem('all', 'All files', rows.length, '') +
-      sideItem('problems', 'Problems', countMatching('problems'), '') + sideItem('credit', 'Needs credit', countMatching('credit'), '');
+      sideItem('problems', 'Problems', countMatching('problems'), '') + sideItem('credit', 'Needs credit', countMatching('credit'), '') +
+      sideItem('unreviewed', 'Not reviewed', countMatching('unreviewed'), '');
     const levelName = state.level ? state.levels[state.level].name : 'level not set';
     html += '<div class="side-heading level-heading" title="Which licence conditions this kind of project can work with"><span>This project' +
       (editingLevel ? '' : ': ' + levelName) + '</span>' +
@@ -722,6 +724,7 @@
     document.getElementById('close').addEventListener('click', clearSelection);
     for (const button of inspector.querySelectorAll('[data-step]')) button.addEventListener('click', onStepClick);
     for (const button of inspector.querySelectorAll('[data-copy]')) button.addEventListener('click', onCopyClick);
+    for (const button of inspector.querySelectorAll('[data-review]')) button.addEventListener('click', onReviewClick);
     const audio = inspector.querySelector('audio');
     if (audio) {
       audio.addEventListener('play', stopListPlayer);
@@ -798,6 +801,7 @@
       '<dt>Source</dt><dd' + (hostOf(record.source) ? ' class="clip" title="' + escapeHtml(readableUrl(record.source)) + '"' : '') + '>' +
         sourceHtml(record.source, true) + '</dd>' +
       '<dt>Retrieved</dt><dd class="num">' + escapeHtml(record.retrieved) + '</dd>' +
+      '<dt>Reviewed</dt><dd class="num">' + (record.reviewed ? 'by a person, ' + escapeHtml(record.reviewed) : '<span class="muted">not yet</span>') + '</dd>' +
       (record.changes ? '<dt>Changes</dt><dd>' + escapeHtml(record.changes) + '</dd>' : '') +
       (record.notes ? '<dt>Notes</dt><dd>' + escapeHtml(record.notes) + '</dd>' : '') +
       '<dt>SHA-256</dt><dd class="mono muted" title="' + escapeHtml(record.sha256) + '">' + escapeHtml(record.sha256.slice(0, 16)) + '…</dd></dl>';
@@ -848,6 +852,12 @@
     let html = '<div class="actions">';
     if (row.record && hostOf(row.record.source)) {
       html += '<a class="btn" href="' + escapeHtml(row.record.source) + '" target="_blank" rel="noopener noreferrer">' + icon('external') + 'Open source</a>';
+    }
+    if (row.record) {
+      const reviewed = Boolean(row.record.reviewed);
+      html += '<button class="btn' + (reviewed ? '' : ' primary') + '" data-review="' + !reviewed + '" title="' +
+        (reviewed ? 'Take back the review mark' : 'You checked this record against its source') + '">' + icon('check') +
+        (reviewed ? 'Unmark reviewed' : 'Mark reviewed') + '</button>';
     }
     return html + '<button class="btn" data-copy="' + escapeHtml(row.file) + '" data-toast="Path copied">' + icon('copy') + 'Copy path</button></div>' +
       '<p class="disclaimer">The record you or your agent made, not legal advice: the licence\'s own text decides.</p>';
@@ -1094,21 +1104,27 @@
 
   function onLevelClick(event) {
     const level = event.currentTarget.dataset.level;
-    if (level !== state.level) savePolicy({ level: level }, 'This project: ' + state.levels[level].name);
+    if (level !== state.level) postChange('/api/policy', { level: level }, 'This project: ' + state.levels[level].name);
   }
 
   function onToggleClick(event) {
     const condition = event.currentTarget.dataset.toggle;
     const name = capitalize(state.conditionNames[condition]);
-    if (state.prohibit.includes(condition)) savePolicy({ allow: condition }, name + ': fits this project');
-    else savePolicy({ prohibit: condition }, name + ": doesn't fit this project");
+    if (state.prohibit.includes(condition)) postChange('/api/policy', { allow: condition }, name + ': fits this project');
+    else postChange('/api/policy', { prohibit: condition }, name + ": doesn't fit this project");
   }
 
-  // The page's one write. The server writes licenses.json; the page then reloads it like any other change.
-  async function savePolicy(change, message) {
+  function onReviewClick(event) {
+    const reviewed = event.currentTarget.dataset.review === 'true';
+    postChange('/api/review', { file: selected, reviewed: reviewed }, reviewed ? 'Marked reviewed' : 'Review mark taken back');
+  }
+
+  // The page's writes (the level, review marks). The server writes licenses.json; the page then reloads it like any
+  // other change.
+  async function postChange(path, change, message) {
     let response;
     try {
-      response = await fetch('/api/policy', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(change) });
+      response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(change) });
     } catch {
       showToast('Not saved: is serve still running?', 'alert');
       return;

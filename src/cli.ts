@@ -5,6 +5,7 @@
 //   node ../avizatus/src/cli.ts init [--scan assets,brand]
 //   node ../avizatus/src/cli.ts add <file…> [--source URL] [--license ID] [--author NAME] [--title TEXT] [--changes TEXT] [--notes TEXT] [--retrieved YYYY-MM-DD]
 //   node ../avizatus/src/cli.ts remove <file…>
+//   node ../avizatus/src/cli.ts review <file…> [--clear]   (a person's mark, never an agent's)
 //   node ../avizatus/src/cli.ts check [--online]
 //   node ../avizatus/src/cli.ts credits
 //   node ../avizatus/src/cli.ts policy [--level noncommercial|commercial|strict] [--prohibit needs-credit,…] [--allow …]
@@ -19,7 +20,7 @@ import { commonsBySha1, commonsBySource, embeddedLicense, fileFacts } from './id
 import type { FoundLicense } from './identify.ts';
 import { DEMAND_LABELS, isForbidden, licenseIds, licenseMatches, parseLicense, recordTerms } from './licenses.ts';
 import type { Demands } from './licenses.ts';
-import { defaultManifest, findRecord, manifestExists, readManifest, removeRecord, upsertRecord, writeManifest } from './manifest.ts';
+import { defaultManifest, findRecord, localDate, manifestExists, markReviewed, readManifest, recordChanged, removeRecord, upsertRecord, writeManifest } from './manifest.ts';
 import type { AssetRecord, Manifest } from './manifest.ts';
 import { CONDITIONS, LEVELS, applyPolicyChange, brokenConditions, conditionLabels, conditionsOf, prohibitedConditions } from './policy.ts';
 import { serve } from './server.ts';
@@ -36,7 +37,7 @@ interface AddFlags {
   retrieved?: string;
 }
 
-const USAGE = 'usage: avizatus <init|add|remove|check|credits|policy|serve> … (see the top of src/cli.ts)';
+const USAGE = 'usage: avizatus <init|add|remove|review|check|credits|policy|serve> … (see the top of src/cli.ts)';
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -53,6 +54,7 @@ async function main(): Promise<void> {
       notes: { type: 'string' },
       retrieved: { type: 'string' },
       online: { type: 'boolean', default: false },
+      clear: { type: 'boolean', default: false },
       level: { type: 'string' },
       prohibit: { type: 'string' },
       allow: { type: 'string' },
@@ -84,6 +86,11 @@ async function main(): Promise<void> {
       return;
     case 'credits':
       console.log(`credits → ${writeCredits(projectDir, readManifest(projectDir))}`);
+      return;
+    case 'review':
+      for (const file of requireFiles(files)) {
+        reviewFile(projectDir, file, !values.clear);
+      }
       return;
     case 'policy':
       changePolicy(projectDir, values.level, values.prohibit, values.allow);
@@ -173,9 +180,22 @@ async function addFile(projectDir: string, file: string, flags: AddFlags): Promi
   const notes = flags.notes ?? existing?.notes;
   if (changes) record.changes = changes;
   if (notes) record.notes = notes;
+  // A person's review holds only while the record is what they reviewed.
+  const reviewKept = existing?.reviewed !== undefined && !recordChanged(existing, record);
+  if (reviewKept) record.reviewed = existing?.reviewed;
   upsertRecord(manifest, record);
   writeManifest(projectDir, manifest);
   printRecord(record, manifest, licenseOrigin(flags, fetched, site !== undefined, existing, embedded));
+  if (existing?.reviewed && !reviewKept) console.log(`  reviewed  no longer: the record changed since a person reviewed it on ${existing.reviewed}`);
+}
+
+// A person's mark that the record matches its source; --clear takes it back.
+function reviewFile(projectDir: string, file: string, reviewed: boolean): void {
+  const manifest = readManifest(projectDir);
+  const relativePath = projectPath(projectDir, file);
+  markReviewed(manifest, relativePath, reviewed, localDate());
+  writeManifest(projectDir, manifest);
+  console.log(reviewed ? `reviewed ${relativePath}` : `review cleared for ${relativePath}`);
 }
 
 function licenseOrigin(flags: AddFlags, fetched: FoundLicense | undefined, fromSite: boolean, existing: AssetRecord | undefined, embedded: FoundLicense | undefined): string {
@@ -305,6 +325,8 @@ async function checkProject(projectDir: string, online: boolean): Promise<void> 
   }
   console.log(`${manifest.assets.length} files: ${counts.few} with few conditions, ${counts.some} with conditions, ` +
     `${counts.limits} limiting use, ${counts.unknown} with unknown terms`);
+  const unreviewed = manifest.assets.length - reviewedCount(manifest);
+  if (unreviewed > 0) console.log(`${unreviewed} not reviewed by a person yet (review <file> once you have checked it)`);
   if (problems.length === 0) {
     console.log('ok: every file is recorded, unchanged and fits this project');
     return;
@@ -321,6 +343,14 @@ function requireFiles(files: string[]): string[] {
     throw new Error(USAGE);
   }
   return files;
+}
+
+function reviewedCount(manifest: Manifest): number {
+  let count = 0;
+  for (const record of manifest.assets) {
+    if (record.reviewed) count++;
+  }
+  return count;
 }
 
 try {
