@@ -10,6 +10,7 @@
 //   node ../avizatus/src/cli.ts credits
 //   node ../avizatus/src/cli.ts policy [--level noncommercial|commercial|strict] [--prohibit needs-credit,…] [--allow …]
 //   node ../avizatus/src/cli.ts serve [--port 4600]
+//   node ../avizatus/src/cli.ts export <folder>   (a static, read-only copy of the page, e.g. for GitHub Pages)
 import { existsSync, statSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -24,6 +25,7 @@ import { defaultManifest, findRecord, localDate, manifestExists, markReviewed, r
 import type { AssetRecord, Manifest } from './manifest.ts';
 import { CONDITIONS, LEVELS, applyPolicyChange, brokenConditions, conditionLabels, conditionsOf, prohibitedConditions } from './policy.ts';
 import { serve } from './server.ts';
+import { writeSnapshot } from './snapshot.ts';
 import { findService, planIn, planNames, serviceWithLicense, siteLicenseFor, termsCurrent } from './services.ts';
 import type { Service } from './services.ts';
 
@@ -37,7 +39,7 @@ interface AddFlags {
   retrieved?: string;
 }
 
-const USAGE = 'usage: avizatus <init|add|remove|review|check|credits|policy|serve> … (see the top of src/cli.ts)';
+const USAGE = 'usage: avizatus <init|add|remove|review|check|credits|policy|serve|export> … (see the top of src/cli.ts)';
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -95,6 +97,13 @@ async function main(): Promise<void> {
     case 'policy':
       changePolicy(projectDir, values.level, values.prohibit, values.allow);
       return;
+    case 'export': {
+      const [folder] = requireFiles(files);
+      const outDir = resolve(folder);
+      const copied = await writeSnapshot(projectDir, outDir);
+      console.log(`snapshot → ${outDir} (${copied} files); open its index.html through any static web server`);
+      return;
+    }
     case 'serve':
       readManifest(projectDir);
       await serve(projectDir, validPort(values.port));

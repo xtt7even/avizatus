@@ -292,6 +292,8 @@
   // Problems whose message holds specifics (which licence, what Commons says) worth showing under the title.
   const DETAILED_PROBLEMS = ['unrecognized', 'forbidden', 'prohibited', 'licence-changed'];
   const LAYOUT_KEY = 'avizatus.layout';
+  // A snapshot made by `export`: the data is a file next to the page, and nothing can be changed.
+  const SNAPSHOT = document.documentElement.dataset.snapshot === 'true';
 
   let state = null;
   let rows = [];
@@ -317,7 +319,7 @@
   async function load() {
     let text;
     try {
-      const response = await fetch('/api/state');
+      const response = await fetch(SNAPSHOT ? 'state.json' : '/api/state');
       if (!response.ok) throw new Error(await response.text());
       text = await response.text();
     } catch {
@@ -476,7 +478,8 @@
     const levelName = state.level ? state.levels[state.level].name : 'level not set';
     html += '<div class="side-heading level-heading" title="Which licence conditions this kind of project can work with"><span>This project' +
       (editingLevel ? '' : ': ' + levelName) + '</span>' +
-      '<button class="link-button" id="edit-level">' + (editingLevel ? 'Done' : 'Edit') + '</button></div>' + (editingLevel ? levelSwitchHtml() : '');
+      (SNAPSHOT ? '' : '<button class="link-button" id="edit-level">' + (editingLevel ? 'Done' : 'Edit') + '</button>') + '</div>' +
+      (editingLevel ? levelSwitchHtml() : '');
     for (const condition of Object.keys(state.conditionNames)) {
       const key = 'condition:' + condition;
       const prohibited = state.prohibit.includes(condition);
@@ -507,7 +510,8 @@
     for (const button of sidebar.querySelectorAll('[data-filter]')) button.addEventListener('click', onFilterClick);
     for (const button of sidebar.querySelectorAll('[data-level]')) button.addEventListener('click', onLevelClick);
     for (const button of sidebar.querySelectorAll('[data-toggle]')) button.addEventListener('click', onToggleClick);
-    document.getElementById('edit-level').addEventListener('click', onEditLevelClick);
+    const editLevel = document.getElementById('edit-level');
+    if (editLevel) editLevel.addEventListener('click', onEditLevelClick);
   }
 
   // `lead` is what goes before the label: a licence's dot, or nothing.
@@ -853,7 +857,7 @@
     if (row.record && hostOf(row.record.source)) {
       html += '<a class="btn" href="' + escapeHtml(row.record.source) + '" target="_blank" rel="noopener noreferrer">' + icon('external') + 'Open source</a>';
     }
-    if (row.record) {
+    if (row.record && !SNAPSHOT) {
       const reviewed = Boolean(row.record.reviewed);
       html += '<button class="btn' + (reviewed ? '' : ' primary') + '" data-review="' + !reviewed + '" title="' +
         (reviewed ? 'Take back the review mark' : 'You checked this record against its source') + '">' + icon('check') +
@@ -877,7 +881,8 @@
         : '<span class="good">No problems</span>');
     }
     html += '<span class="spacer"></span>';
-    if (offline) html += '<span class="live offline">Offline: is serve still running?</span>';
+    if (SNAPSHOT && state) html += '<span>Read-only snapshot, ' + escapeHtml(state.snapshot) + '</span>';
+    else if (offline) html += '<span class="live offline">' + (SNAPSHOT ? "Couldn't load state.json" : 'Offline: is serve still running?') + '</span>';
     else if (lastChange) html += '<span class="live" title="Follows licenses.json as it changes">Updated ' + lastChange.toLocaleTimeString() + '</span>';
     document.getElementById('statusbar').innerHTML = html;
   }
@@ -1277,12 +1282,21 @@
   }
 
   function fileUrl(file) {
+    if (SNAPSHOT) return 'files/' + pathUrl(file);
     return '/file?path=' + encodeURIComponent(file);
   }
 
   // A small version for the list and the gallery; the details panel shows the original.
   function thumbUrl(file) {
+    if (SNAPSHOT) return state.thumbnails[file] ? pathUrl(state.thumbnails[file]) : fileUrl(file);
     return '/thumb?path=' + encodeURIComponent(file);
+  }
+
+  // 'assets/a b.jpg' → 'assets/a%20b.jpg': each part encoded, the slashes kept.
+  function pathUrl(path) {
+    const parts = [];
+    for (const part of path.split('/')) parts.push(encodeURIComponent(part));
+    return parts.join('/');
   }
 
   function extension(file) {
@@ -1312,7 +1326,7 @@
   document.addEventListener('keydown', onKey);
   player.addEventListener('ended', onPlayEnded);
   load();
-  setInterval(load, 4000);
+  if (!SNAPSHOT) setInterval(load, 4000);
 </script>
 </body>
 </html>

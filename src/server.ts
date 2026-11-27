@@ -24,7 +24,7 @@ import { CONDITIONS, LEVELS, applyPolicyChange, conditionsOf, prohibitedConditio
 import type { Level, PolicyChange } from './policy.ts';
 
 const TOOL_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PAGE = readFileSync(resolve(TOOL_DIR, 'src', 'ui.html'), 'utf8');
+export const PAGE = readFileSync(resolve(TOOL_DIR, 'src', 'ui.html'), 'utf8');
 const CONTENT_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -51,8 +51,8 @@ const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
 };
 // Raster images get a thumbnail; SVG is drawn at any size as it is.
-const THUMBNAIL_TYPES = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
-const VIDEO_TYPES = ['.mp4', '.m4v', '.webm', '.mov'];
+export const THUMBNAIL_TYPES = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
+export const VIDEO_TYPES = ['.mp4', '.m4v', '.webm', '.mov'];
 // Fills 400 px on the short side and never enlarges; WebP keeps transparency.
 const THUMBNAIL_ARGS = ['-auto-orient', '-thumbnail', '400x400^>', '-strip', '-quality', '75', 'webp:-'];
 // A frame from the start of a video, picked by ffmpeg's thumbnail filter (it passes over black frames), as JPEG.
@@ -60,7 +60,7 @@ const VIDEO_THUMBNAIL_ARGS = ['-vf', 'thumbnail=50,scale=400:400:force_original_
   '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '5', 'pipe:1'];
 const MAX_THUMBNAIL_BYTES = 16 * 1024 * 1024;
 
-interface Thumbnail {
+export interface Thumbnail {
   bytes: Buffer;
   type: string;
 }
@@ -86,7 +86,7 @@ interface RecordView extends AssetRecord {
   size: number | null; // bytes; null when the file is gone
 }
 
-interface LedgerState {
+export interface LedgerState {
   project: string;
   projectDir: string;
   shownDir: string; // projectDir with the home folder as ~, for the header and screenshots
@@ -101,6 +101,8 @@ interface LedgerState {
   counts: Record<Demands, number>;
   problems: Problem[];
   records: RecordView[];
+  snapshot?: string; // set by `export`: the day the static copy was made
+  thumbnails?: Record<string, string>; // set by `export`: file → its thumbnail, relative to the page
 }
 
 export async function serve(projectDir: string, port: number): Promise<void> {
@@ -202,7 +204,7 @@ async function readBody(request: IncomingMessage, limit: number): Promise<string
 }
 
 // Read fresh on every request, so the page follows an agent's edits.
-function ledgerState(projectDir: string): LedgerState {
+export function ledgerState(projectDir: string): LedgerState {
   const manifest = readManifest(projectDir);
   const counts: Record<Demands, number> = { few: 0, some: 0, limits: 0, unknown: 0 };
   const records: RecordView[] = [];
@@ -251,7 +253,7 @@ function fileSize(path: string): number | null {
 }
 
 // Only files the ledger knows about, only images and audio, never a path outside the project.
-function servablePath(projectDir: string, file: string): string | null {
+export function servablePath(projectDir: string, file: string): string | null {
   const manifest = readManifest(projectDir);
   const known = findRecord(manifest, file) !== undefined || scannedFiles(projectDir, manifest).includes(file);
   const path = resolve(projectDir, file);
@@ -307,7 +309,7 @@ async function sendThumbnail(projectDir: string, file: string, request: Incoming
 }
 
 // Made once per version of the file (size and modified time), then served from memory.
-async function thumbnailOf(path: string, video: boolean): Promise<Thumbnail | null> {
+export async function thumbnailOf(path: string, video: boolean): Promise<Thumbnail | null> {
   const stat = statSync(path);
   const cached = thumbnailCache.get(path);
   if (cached && cached.size === stat.size && cached.modified === stat.mtimeMs) return cached.thumbnail;

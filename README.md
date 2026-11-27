@@ -145,6 +145,16 @@ the page), mark it reviewed: **Mark reviewed** in the page, or `review <file>` (
 **Not reviewed** lists what's left. A mark holds only while the record stays as it was: if an `add` changes its
 licence, author, source, title or changes, or the file itself changes, the mark is cleared. Agents never set it.
 
+## Sharing a snapshot
+
+`export <folder>` writes a static, read-only copy of the page: the page itself, the ledger's data, the files and their
+thumbnails. Put it on any static host (GitHub Pages, a shared folder) or zip it for a client. Paths are made relative,
+so the snapshot says nothing about your machine, and the level and review marks can't be changed in it.
+
+```bash
+node ../avizatus/src/cli.ts export ../my-project-licences
+```
+
 ## `licenses.json`
 
 ```jsonc
