@@ -1,0 +1,21 @@
+{
+  "name": "avizatus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Keeps the licences of a project's third-party files in one place: sources, dates, terms and obligations, filled by agents",
+  "license": "MPL-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "avizatus": "src/cli.ts"
+  },
+  "scripts": {
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}

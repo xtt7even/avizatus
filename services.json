@@ -1,0 +1,522 @@
+{
+  "license": "CC0-1.0",
+  "about": "Summaries of each service's terms, for lookup; the service's own page decides. Not affiliated with or endorsed by any service listed.",
+  "services": [
+    {
+      "name": "Wikimedia Commons",
+      "hosts": [
+        "commons.wikimedia.org",
+        "upload.wikimedia.org"
+      ],
+      "terms": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+      "checked": "2026-11-27",
+      "offers": [
+        "PD",
+        "CC0-1.0",
+        "CC-BY"
+      ],
+      "where": "fetched from the file's page automatically"
+    },
+    {
+      "name": "Pixabay",
+      "hosts": [
+        "pixabay.com",
+        "cdn.pixabay.com"
+      ],
+      "terms": "https://pixabay.com/service/terms/",
+      "checked": "2026-11-27",
+      "licenses": [
+        {
+          "id": "Pixabay",
+          "label": "Pixabay Content License",
+          "url": "https://pixabay.com/service/license-summary/",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes",
+          "restrictions": [
+            "Don't sell or share it on its own, even filtered, resized or cropped (stock, prints, merch, NFTs)",
+            "Don't use trademarks, logos or brands shown in it commercially",
+            "Don't show recognisable people in an offensive, defamatory or political context",
+            "Don't use it misleadingly: no implied endorsement, no claiming you made it",
+            "Don't use it in a trademark, logo or business name"
+          ]
+        }
+      ],
+      "exceptions": [
+        "CC0-1.0"
+      ],
+      "verify": "if the file's page shows a Published date before 2019-01-09, it is CC0: re-run with --license CC0-1.0"
+    },
+    {
+      "name": "Unsplash",
+      "hosts": [
+        "unsplash.com",
+        "images.unsplash.com"
+      ],
+      "terms": "https://unsplash.com/terms",
+      "checked": "2026-11-27",
+      "licenses": [
+        {
+          "id": "Unsplash",
+          "label": "Unsplash License",
+          "url": "https://unsplash.com/license",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes",
+          "restrictions": [
+            "Don't sell it without significant changes (prints, physical goods)",
+            "Don't compile photos into a similar or competing service",
+            "Don't use it in machine-learning or AI datasets",
+            "Trademarks, recognisable people and artworks in it aren't covered: clear them separately"
+          ]
+        }
+      ],
+      "exceptions": [
+        "Unsplash+"
+      ],
+      "verify": "photos marked Unsplash+ are under the Unsplash+ License instead: re-run with --license Unsplash+"
+    },
+    {
+      "name": "Unsplash+",
+      "hosts": [
+        "plus.unsplash.com"
+      ],
+      "terms": "https://unsplash.com/plus/license",
+      "checked": "2026-11-27",
+      "licenses": [
+        {
+          "id": "Unsplash+",
+          "label": "Unsplash+ License",
+          "url": "https://unsplash.com/plus/license",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes",
+          "restrictions": [
+            "Don't resell it as it is",
+            "Don't use it in templates",
+            "Don't use it for machine learning, AI or biometrics",
+            "Add a disclaimer when it illustrates a sensitive topic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pexels",
+      "hosts": [
+        "pexels.com",
+        "images.pexels.com",
+        "videos.pexels.com"
+      ],
+      "terms": "https://www.pexels.com/terms-of-service/",
+      "checked": "2026-11-27",
+      "licenses": [
+        {
+          "id": "Pexels",
+          "label": "Pexels License",
+          "url": "https://www.pexels.com/license/",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes",
+          "restrictions": [
+            "Don't show identifiable people in a bad light",
+            "Don't sell unaltered copies (posters, prints, products)",
+            "Don't imply that people or brands in it endorse you",
+            "Don't redistribute it on other stock or wallpaper sites",
+            "Don't use it in a trademark, logo or business name"
+          ]
+        }
+      ],
+      "exceptions": [
+        "CC0-1.0"
+      ],
+      "verify": "if the file's page labels it CC0, re-run with --license CC0-1.0"
+    },
+    {
+      "name": "Mixkit",
+      "hosts": [
+        "mixkit.co",
+        "assets.mixkit.co"
+      ],
+      "terms": "https://mixkit.co/terms/",
+      "checked": "2026-11-27",
+      "offers": [
+        "Mixkit-Video",
+        "Mixkit-Video-Restricted",
+        "Mixkit-Music",
+        "Mixkit-SFX",
+        "Mixkit-Template",
+        "Mixkit-Art"
+      ],
+      "where": "the licence link under the item names it, e.g. Stock Video Free License",
+      "restrictions": [
+        "Don't sell it unless you altered it with skill and combined it with other elements",
+        "Don't offer it as stock or build a competing service",
+        "Don't remove watermarks"
+      ],
+      "licenses": [
+        {
+          "id": "Mixkit-Video",
+          "label": "Mixkit Stock Video Free License",
+          "url": "https://mixkit.co/license/#videoFree",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes"
+        },
+        {
+          "id": "Mixkit-Video-Restricted",
+          "label": "Mixkit Stock Video Restricted License",
+          "url": "https://mixkit.co/license/#videoRestricted",
+          "credit": false,
+          "commercial": "no",
+          "changes": "check",
+          "restrictions": [
+            "Personal projects only: no ads, company social media, YouTube, TV or film"
+          ]
+        },
+        {
+          "id": "Mixkit-Music",
+          "label": "Mixkit Stock Music Free License",
+          "url": "https://mixkit.co/license/#musicFree",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "check",
+          "restrictions": [
+            "Not for CDs, DVDs, TV, radio or video games",
+            "Don't remix it or put it in a music-only track",
+            "Don't register it with a rights-management service; forward YouTube claims to team@mixkit.co"
+          ]
+        },
+        {
+          "id": "Mixkit-SFX",
+          "label": "Mixkit Sound Effects Free License",
+          "url": "https://mixkit.co/license/#sfxFree",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes",
+          "restrictions": [
+            "Use it only inside a larger work: never on its own, as stock, or in a tool or template",
+            "Don't register it with a rights-management service"
+          ]
+        },
+        {
+          "id": "Mixkit-Template",
+          "label": "Mixkit Video Templates Free License",
+          "url": "https://mixkit.co/license/#videoTemplateFree",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes"
+        },
+        {
+          "id": "Mixkit-Art",
+          "label": "Mixkit Art Free License",
+          "url": "https://mixkit.co/license/#artFree",
+          "credit": false,
+          "commercial": "yes",
+          "changes": "yes"
+        }
+      ]
+    },
+    {
+      "name": "Freesound",
+      "hosts": [
+        "freesound.org",
+        "cdn.freesound.org"
+      ],
+      "terms": "https://freesound.org/help/faq/",
+      "checked": "2026-11-27",
+      "offers": [
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "CC-BY-3.0",
+        "CC-BY-NC-4.0",
+        "CC-BY-NC-3.0"
+      ],
+      "where": "in the right-hand sidebar under the download count, as a CC icon and licence link"
+    },
+    {
+      "name": "Flickr",
+      "hosts": [
+        "flickr.com",
+        "flic.kr",
+        "staticflickr.com"
+      ],
+      "terms": "https://www.flickr.com/creativecommons/",
+      "checked": "2026-11-27",
+      "offers": [
+        "CC-BY",
+        "CC0-1.0",
+        "PD",
+        "licensed"
+      ],
+      "where": "next to the upload date, as CC icons and the licence name; \"All rights reserved\" means you need the photographer's permission (then: licensed)"
+    },
+    {
+      "name": "Openverse",
+      "hosts": [
+        "openverse.org",
+        "api.openverse.org"
+      ],
+      "terms": "https://docs.openverse.org/terms_of_service.html",
+      "checked": "2026-11-27",
+      "offers": [
+        "CC-BY",
+        "CC0-1.0",
+        "PD"
+      ],
+      "where": "under \"How to use\" on the file's Openverse page",
+      "verify": "Openverse doesn't verify licences: use the file's page on the original site (its \"Get this\" link) as --source, and read the licence there"
+    },
+    {
+      "name": "ElevenLabs",
+      "aliases": [
+        "Eleven Labs",
+        "Eleven Music",
+        "11.ai"
+      ],
+      "hosts": [
+        "elevenlabs.io",
+        "11.ai"
+      ],
+      "terms": "https://elevenlabs.io/terms-of-use",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [
+            "free plan",
+            "free tier",
+            "free account"
+          ],
+          "commercial": "no",
+          "changes": "yes",
+          "credit": true,
+          "restrictions": [
+            "Put \"elevenlabs.io\" or \"11.ai\" in the title wherever it is published",
+            "Free-plan output stays non-commercial, even after upgrading"
+          ]
+        },
+        {
+          "names": [
+            "starter"
+          ],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": [
+            "Eleven Music: no streaming distribution, and no film, TV, radio or game use"
+          ]
+        },
+        {
+          "names": [
+            "creator",
+            "pro",
+            "scale",
+            "business",
+            "enterprise"
+          ],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": [
+            "Eleven Music: no film, TV, radio or game use below Enterprise Music"
+          ]
+        }
+      ],
+      "restrictions": [
+        "Output of beta features is never commercial",
+        "A real person's voice needs their explicit consent; keep the record for 5 years",
+        "Disclose AI where the law requires it or people would be misled",
+        "Don't remove watermarks or provenance signals"
+      ]
+    },
+    {
+      "name": "Suno",
+      "hosts": [
+        "suno.com",
+        "suno.ai"
+      ],
+      "terms": "https://suno.com/terms",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [
+            "free plan",
+            "basic plan",
+            "free tier",
+            "free account"
+          ],
+          "commercial": "no",
+          "changes": "check",
+          "credit": false,
+          "restrictions": [
+            "Suno owns free-plan songs: personal, non-commercial use only, even after upgrading"
+          ]
+        },
+        {
+          "names": [
+            "pro",
+            "premier",
+            "platinum"
+          ],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": [
+            "Commercial use covers only downloads within the plan's monthly allowance"
+          ]
+        }
+      ],
+      "restrictions": [
+        "Don't remove Suno's fingerprint, watermark or metadata",
+        "Suno doesn't guarantee that copyright exists in the output"
+      ]
+    },
+    {
+      "name": "Udio",
+      "hosts": [
+        "udio.com"
+      ],
+      "terms": "https://www.udio.com/terms-of-service",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [
+            "standard",
+            "pro"
+          ],
+          "commercial": "no",
+          "changes": "check",
+          "credit": false,
+          "restrictions": []
+        },
+        {
+          "names": [],
+          "commercial": "no",
+          "changes": "check",
+          "credit": true,
+          "restrictions": [
+            "Free-plan output must say it was generated with Udio wherever it's shown"
+          ]
+        }
+      ],
+      "restrictions": [
+        "Udio's terms forbid downloading output at all: a Udio file in the project already breaks them",
+        "No commercial use on any plan; no posting to YouTube, TikTok, Spotify or similar"
+      ]
+    },
+    {
+      "name": "Midjourney",
+      "aliases": [
+        "niji journey",
+        "niji·journey"
+      ],
+      "hosts": [
+        "midjourney.com"
+      ],
+      "terms": "https://docs.midjourney.com/hc/en-us/articles/32083055291277-Terms-of-Service",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [
+            "pro",
+            "mega"
+          ],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": []
+        },
+        {
+          "names": [],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": [
+            "A company earning over $1M a year needs the Pro or Mega plan to own and use it"
+          ]
+        }
+      ],
+      "restrictions": [
+        "Don't mislead people about what it is or where it came from"
+      ]
+    },
+    {
+      "name": "OpenAI",
+      "aliases": [
+        "ChatGPT",
+        "DALL-E",
+        "DALL·E",
+        "Sora",
+        "gpt-image"
+      ],
+      "hosts": [
+        "openai.com",
+        "chatgpt.com",
+        "sora.com"
+      ],
+      "terms": "https://openai.com/policies/row-terms-of-use/",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": []
+        }
+      ],
+      "restrictions": [
+        "Don't present it as made by a person",
+        "Don't depict a real person's likeness without their consent"
+      ]
+    },
+    {
+      "name": "Adobe Firefly",
+      "aliases": [
+        "Firefly"
+      ],
+      "hosts": [
+        "firefly.adobe.com"
+      ],
+      "terms": "https://www.adobe.com/legal/licenses-terms/adobe-gen-ai-user-guidelines.html",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": []
+        }
+      ],
+      "restrictions": [
+        "Beta features may not allow commercial use: check the feature",
+        "Partner models (Google, OpenAI …) aren't covered by Adobe: check their terms",
+        "Don't remove Content Credentials"
+      ]
+    },
+    {
+      "name": "Runway",
+      "aliases": [
+        "RunwayML"
+      ],
+      "hosts": [
+        "runway.com",
+        "runwayml.com"
+      ],
+      "terms": "https://runway.com/terms-of-use",
+      "checked": "2026-11-27",
+      "plans": [
+        {
+          "names": [],
+          "commercial": "yes",
+          "changes": "yes",
+          "credit": false,
+          "restrictions": []
+        }
+      ],
+      "restrictions": [
+        "No photo or likeness of a person without their permission"
+      ]
+    }
+  ]
+}
