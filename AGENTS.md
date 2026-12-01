@@ -113,5 +113,5 @@ node ../avizatus/src/cli.ts init --scan assets,brand   # start a ledger in a new
 node ../avizatus/src/cli.ts check --online             # also re-ask Commons about every Commons file
 node ../avizatus/src/cli.ts credits                    # write the credits list (creditsFile in licenses.json)
 node ../avizatus/src/cli.ts policy                     # the project's level and the files that break it
-node ../avizatus/src/cli.ts serve                      # the human's view: http://127.0.0.1:4600
+node ../avizatus/src/cli.ts open                       # the human's view, in their browser; returns at once
 ```

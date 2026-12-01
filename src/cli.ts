@@ -9,7 +9,8 @@
 //   node ../avizatus/src/cli.ts check [--online]
 //   node ../avizatus/src/cli.ts credits
 //   node ../avizatus/src/cli.ts policy [--level noncommercial|commercial|strict] [--prohibit needs-credit,…] [--allow …]
-//   node ../avizatus/src/cli.ts serve [--port 4600]
+//   node ../avizatus/src/cli.ts open [--port 4600]   (the page in the browser; starts a server that stops by itself)
+//   node ../avizatus/src/cli.ts serve [--port 4600] [--idle MINUTES]
 //   node ../avizatus/src/cli.ts export <folder>   (a static, read-only copy of the page, e.g. for GitHub Pages)
 import { existsSync, statSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
@@ -23,6 +24,7 @@ import { DEMAND_LABELS, isForbidden, licenseIds, licenseMatches, parseLicense, r
 import type { Demands } from './licenses.ts';
 import { defaultManifest, findRecord, localDate, manifestExists, markReviewed, readManifest, recordChanged, removeRecord, upsertRecord, writeManifest } from './manifest.ts';
 import type { AssetRecord, Manifest } from './manifest.ts';
+import { openPage } from './open.ts';
 import { CONDITIONS, LEVELS, applyPolicyChange, brokenConditions, conditionLabels, conditionsOf, prohibitedConditions } from './policy.ts';
 import { serve } from './server.ts';
 import { writeSnapshot } from './snapshot.ts';
@@ -39,7 +41,7 @@ interface AddFlags {
   retrieved?: string;
 }
 
-const USAGE = 'usage: avizatus <init|add|remove|review|check|credits|policy|serve|export> … (see the top of src/cli.ts)';
+const USAGE = 'usage: avizatus <init|add|remove|review|check|credits|policy|open|serve|export> … (see the top of src/cli.ts)';
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -61,6 +63,7 @@ async function main(): Promise<void> {
       prohibit: { type: 'string' },
       allow: { type: 'string' },
       port: { type: 'string', default: '4600' },
+      idle: { type: 'string', default: '0' },
     },
   });
   const [command, ...files] = positionals;
@@ -104,9 +107,13 @@ async function main(): Promise<void> {
       console.log(`snapshot → ${outDir} (${copied} files); open its index.html through any static web server`);
       return;
     }
+    case 'open':
+      readManifest(projectDir);
+      await openPage(projectDir, validPort(values.port));
+      return;
     case 'serve':
       readManifest(projectDir);
-      await serve(projectDir, validPort(values.port));
+      await serve(projectDir, validPort(values.port), validMinutes(values.idle));
       return;
     default:
       throw new Error(USAGE);
@@ -142,6 +149,15 @@ function validPort(port: string): number {
   const number = Number(port);
   if (!Number.isInteger(number) || number < 1 || number > 65535) {
     throw new Error(`--port must be a number between 1 and 65535, not "${port}"`);
+  }
+  return number;
+}
+
+// 0 means never.
+function validMinutes(minutes: string): number {
+  const number = Number(minutes);
+  if (!Number.isInteger(number) || number < 0) {
+    throw new Error(`--idle must be a whole number of minutes, not "${minutes}"`);
   }
   return number;
 }

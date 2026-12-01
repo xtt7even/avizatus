@@ -891,7 +891,7 @@
     }
     html += '<span class="spacer"></span>';
     if (SNAPSHOT && state) html += '<span>Read-only snapshot, ' + escapeHtml(state.snapshot) + '</span>';
-    else if (offline) html += '<span class="live offline">' + (SNAPSHOT ? "Couldn't load state.json" : 'Offline: is serve still running?') + '</span>';
+    else if (offline) html += '<span class="live offline">' + (SNAPSHOT ? "Couldn't load state.json" : 'Offline: the server stopped; open starts it again') + '</span>';
     else if (lastChange) html += '<span class="live" title="Follows licenses.json as it changes">Updated ' + lastChange.toLocaleTimeString() + '</span>';
     document.getElementById('statusbar').innerHTML = html;
   }

@@ -16,7 +16,7 @@ deliberately broken, with a licence ledger (`licenses.json`) that Avizatus keeps
 
 ```bash
 cd demo
-node ../src/cli.ts serve      # the page: http://127.0.0.1:4600
+node ../src/cli.ts open       # the page, in your browser
 node ../src/cli.ts check      # every problem, each with its fix
 node ../src/cli.ts policy     # the project's level and what doesn't fit it
 ```

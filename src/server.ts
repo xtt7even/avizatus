@@ -105,8 +105,10 @@ export interface LedgerState {
   thumbnails?: Record<string, string>; // set by `export`: file → its thumbnail, relative to the page
 }
 
-export async function serve(projectDir: string, port: number): Promise<void> {
+// idleMinutes > 0 (set by `open`): stops once nothing has asked for that long. An open page asks every few seconds.
+export async function serve(projectDir: string, port: number, idleMinutes: number): Promise<void> {
   const server = createServer(handleRequest);
+  let idleTimer: NodeJS.Timeout | undefined;
   server.listen(port, '127.0.0.1');
   try {
     await once(server, 'listening');
@@ -115,6 +117,7 @@ export async function serve(projectDir: string, port: number): Promise<void> {
     throw new Error(busy ? `port ${port} is in use (another serve?): pass --port <another>` : String(error));
   }
   console.log(`avizatus → http://127.0.0.1:${port}  (${projectDir})`);
+  if (idleMinutes > 0) idleTimer = setTimeout(stopWhenIdle, idleMinutes * 60_000);
 
   // Only this machine's own names: a web page can't reach the ledger by pointing a domain at 127.0.0.1.
   const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
@@ -122,6 +125,7 @@ export async function serve(projectDir: string, port: number): Promise<void> {
   const allowedOrigins = [`http://127.0.0.1:${port}`, `http://localhost:${port}`];
 
   async function handleRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    idleTimer?.refresh();
     if (!allowedHosts.includes(request.headers.host ?? '')) {
       response.writeHead(403).end();
       return;
@@ -135,6 +139,10 @@ export async function serve(projectDir: string, port: number): Promise<void> {
       } else if (url.pathname === '/') {
         response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
         response.end(PAGE);
+      } else if (url.pathname === '/api/project') {
+        // How `open` tells this project's server from another one on the port.
+        response.writeHead(200, { 'content-type': 'application/json' });
+        response.end(JSON.stringify({ projectDir }));
       } else if (url.pathname === '/api/state') {
         response.writeHead(200, { 'content-type': 'application/json' });
         response.end(JSON.stringify(ledgerState(projectDir)));
@@ -148,6 +156,12 @@ export async function serve(projectDir: string, port: number): Promise<void> {
     } catch (error) {
       response.writeHead(500, { 'content-type': 'text/plain' }).end(String(error));
     }
+  }
+
+  function stopWhenIdle(): void {
+    console.log(`no page open for ${idleMinutes} minutes: stopping`);
+    server.close();
+    server.closeAllConnections();
   }
 }
 

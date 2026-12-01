@@ -35,7 +35,7 @@ Its README walks through what each one shows. **[See it live](https://xtt7even.g
 read-only snapshot made with `export`, or run it yourself:
 
 ```bash
-cd demo && node ../src/cli.ts serve     # http://127.0.0.1:4600
+cd demo && node ../src/cli.ts open      # the page in your browser
 ```
 
 ![The demo in the page: every file, a prompt for the ones that need attention, the level, licences and services](demo/screenshots/overview.png)
@@ -49,7 +49,7 @@ node ../avizatus/src/cli.ts add assets/photo.jpg --source "https://commons.wikim
 node ../avizatus/src/cli.ts check        # exit 1 on any problem; --online re-asks Commons
 node ../avizatus/src/cli.ts credits      # regenerates the credits Markdown
 node ../avizatus/src/cli.ts policy --level commercial   # see "Levels and conditions"
-node ../avizatus/src/cli.ts serve        # http://127.0.0.1:4600
+node ../avizatus/src/cli.ts open         # the page in your browser, no terminal to keep open
 node ../avizatus/src/cli.ts review assets/photo.jpg   # a person's mark: checked against its source
 ```
 
@@ -130,7 +130,11 @@ ever gives a file wrong terms silently. Agents can keep the file current: see "K
 
 ## The page
 
-`serve` shows a sidebar of filters (problems, needs credit, each condition, licence, service and folder) next to a
+`open` starts the page's server in the background and opens the page in your browser; run again, it reuses the
+server. The server stops by itself 30 minutes after the last page is closed. `serve` runs the same server in the
+foreground until Ctrl+C, at http://127.0.0.1:4600 (`--port` for another).
+
+The page shows a sidebar of filters (problems, needs credit, each condition, licence, service and folder) next to a
 table or gallery of every file. Images and videos get a thumbnail, audio a play button. Selecting a file opens a
 details panel: preview or player, licence and what it allows, source, changes, both credit lines to copy, the obligations, and
 any problem with its fix. ↑ ↓ step through the files, `/` searches, Esc closes the panel.
