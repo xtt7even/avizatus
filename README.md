@@ -1,4 +1,9 @@
-# Avizatus
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/avizatus-wordmark-on-dark.svg">
+    <img src="brand/avizatus-wordmark-on-light.svg" alt="Avizatus" height="40">
+  </picture>
+</h1>
 
 Avizatus keeps the licences of a project's third-party files (photos, scans, fonts, music, sound effects, video) in
 one place: what each licence is, who made the file, where it came from, when, and what was changed. Agents fill it in
